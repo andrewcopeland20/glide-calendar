@@ -192,6 +192,7 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 .cdc .tx b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cdc .tx b i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
 .cdc .tx span{font-size:11px;color:var(--muted)}
+.lrow .pill{flex:none;padding:7px 12px}
 .sunin{flex:1;min-width:0;border:0;border-radius:999px;background:var(--band);padding:7px 12px;font:inherit;font-size:13px;color:var(--ink)}
 .pad svg{width:16px;height:16px;display:block;margin:auto}
 body.glass #find,body.glass .cdc{background:var(--g-chrome);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--g-edge)}
@@ -254,6 +255,8 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
     <div class="lrow"><span>Sun</span><input class="sunin" id="sunIn" list="cities" placeholder="City, or latitude, longitude" aria-label="City for sunrise and sunset" autocomplete="off"><datalist id="cities"></datalist></div>
     <div class="lrow"><span>Line</span><div class="opt"><button data-marks="off" title="No sunrise or sunset line">Off</button><button data-marks="hover" title="Line and time fade in near the pointer">Near pointer</button><button data-marks="on" title="Line and time always shown">Always</button></div></div>
     <div class="lrow"><span>Sound</span><div class="opt"><button data-sound="on">On</button><button data-sound="off">Off</button></div></div>
+    <div class="lrow"><span>Link</span><input class="sunin" id="linkIn" type="url" placeholder="Paste a calendar link to keep in sync" aria-label="Calendar link to keep in sync" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pill" id="linkAdd">Add</button></div>
+    <div class="lrow"><span>Relay</span><input class="sunin" id="relayIn" type="url" placeholder="Only if a link says it needs one" aria-label="Relay address for calendar links" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   </div>
   <input type="file" id="bgFile" accept="image/*" hidden>
   <input type="file" id="file" accept=".ics,.zip,text/calendar,application/zip" multiple hidden>
@@ -268,11 +271,14 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
       </ol>
     </details>
     <details>
-      <summary>Get your Apple calendars</summary>
+      <summary>Keep Apple calendars in sync</summary>
       <ol>
-        <li>On a Mac, open Calendar, click one calendar in the sidebar, then <b>File → Export → Export…</b>. Repeat per calendar.</li>
-        <li>iPhone has no export. Use the Mac, or on iCloud.com share the calendar as Public, copy the link, change <b>webcal://</b> to <b>https://</b>, and open it to download.</li>
-        <li>On iPhone, pick the downloaded files from the Files app when you tap Import.</li>
+        <li>On iPhone, open Calendar → <b>Calendars</b> → the ⓘ next to an iCloud calendar → turn on <b>Public Calendar</b> → <b>Share Link…</b> → <b>Copy</b>.</li>
+        <li>Paste the link into the <b>Link</b> field above and tap <b>Add</b>. Repeat per calendar, on each device.</li>
+        <li>Glide refreshes linked calendars when it opens and every 15 minutes while it's open. Make changes in Apple Calendar; Apple's version replaces edits made here.</li>
+        <li>Anyone who has a public calendar's link can read it, so keep the link to yourself. Turning Public Calendar off stops the link working.</li>
+        <li>If Glide says Apple blocked the link, set up the relay in the README and paste its address into <b>Relay</b>.</li>
+        <li>One-off instead: on a Mac, select a calendar, then <b>File → Export → Export…</b>, and Import the file.</li>
       </ol>
     </details>
     <details>
@@ -301,7 +307,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li><kbd>⌥</kbd>-click a switch to show only that calendar.</li>
       </ul>
     </details>
-    <p style="margin:8px 0 0">Imported calendars are saved in this browser only. Re-import a file to refresh it.</p>
+    <p style="margin:8px 0 0">Calendars and links are saved in this browser only. Re-import a file to refresh it; linked calendars refresh by themselves.</p>
   </div>
 </aside>
 <div id="pop" hidden></div>
@@ -1821,7 +1827,7 @@ function renderList(){
       emo.onclick=()=>{ c.emoji=EMOJI[(EMOJI.indexOf(c.emoji)+1)%EMOJI.length]; emo.textContent=c.emoji; kick(); save(); };
       const meta=document.createElement("div"); meta.className="meta";
       const n=document.createElement("div"); n.className="n"; n.textContent=c.name;
-      const cc=document.createElement("div"); cc.className="c"; cc.textContent=`${c.count.toLocaleString()} events`;
+      const cc=document.createElement("div"); cc.className="c"; cc.dataset.cal=c.id; cc.textContent=countText(c); const lk=linkOf(c); if(lk&&lk.err) cc.title=lk.err;
       meta.append(n,cc); meta.onclick=e=>{ if(e.altKey) solo(c); else { setOn(c,!c.on); changed(); } };
       const only=document.createElement("button"); only.className="mini"; only.textContent="Only"; only.title="Show only this calendar";
       only.onclick=()=>solo(c);
@@ -1829,7 +1835,7 @@ function renderList(){
       let armT=0;
       rm.onclick=()=>{
         if(!rm.classList.contains("armed")){ rm.classList.add("armed"); rm.textContent="Remove"; clearTimeout(armT); armT=setTimeout(()=>{ rm.classList.remove("armed"); rm.textContent="✕"; },3000); return; }
-        cals=cals.filter(x=>x!==c); changed(); toast(`Removed ${c.name}`);
+        cals=cals.filter(x=>x!==c); unlink(c); changed(); toast(`Removed ${c.name}`);
       };
       const sw=document.createElement("label"); sw.className="sw";
       const inp=document.createElement("input"); inp.type="checkbox"; inp.id="sw-"+c.id; inp.checked=c.on; inp.setAttribute("aria-label",`Show ${c.name}`);
@@ -1859,6 +1865,14 @@ function nameFrom(filename){
   const g=n.match(/^(.*)_[^_]+@group\.calendar\.google\.com$/); if(g) n=g[1];
   return n.replace(/[_-]+/g," ").trim()||"Calendar";
 }
+function keepPins(old,masters){
+  const pins=new Set(old.filter(m=>m.pin).map(m=>m.t+"|"+m.w.join()));
+  for(const m of masters) if(pins.has(m.t+"|"+m.w.join())) m.pin=true;
+}
+function makeCal(name,source,masters){
+  const c={id:Math.random().toString(36).slice(2,9), name, source, on:true, sample:false, masters};
+  c.color=nextColor(c); c.emoji=calEmoji(name); c.t0=RM?0:performance.now(); cals.push(c); return c;
+}
 async function importFiles(files){
   const texts=[];
   for(const f of files){
@@ -1876,12 +1890,8 @@ async function importFiles(files){
     const {cal,masters}=parseICS(text);
     const calName=cal.name||nameFrom(name), source=sourceOf(cal.prodid,name);
     let c=cals.find(x=>!x.sample&&x.name===calName&&x.source===source);
-    if(c){
-      const pins=new Set(c.masters.filter(m=>m.pin).map(m=>m.t+"|"+m.w.join()));
-      for(const m of masters) if(pins.has(m.t+"|"+m.w.join())) m.pin=true;
-      c.masters=masters; updated++;
-    }
-    else { c={id:Math.random().toString(36).slice(2,9), name:calName, source, on:true, sample:false, masters}; c.color=nextColor(c); c.emoji=calEmoji(calName); c.t0=RM?0:performance.now(); cals.push(c); added++; }
+    if(c){ keepPins(c.masters,masters); c.masters=masters; updated++; }
+    else { c=makeCal(calName,source,masters); added++; }
     colorCss(c); expandCal(c); events+=c.count;
   }
   if(added||updated){
@@ -1892,6 +1902,139 @@ async function importFiles(files){
     toast(`${parts.join(", ")} · ${events.toLocaleString()} events${hadSamples?" · examples removed":""}`);
   } else if(texts.length||empty.length) toast("No calendar data found in those files.");
 }
+/* ---------- linked calendars (kept in sync) ---------- */
+// Links and the relay address live only in this browser's storage, never in the app's files.
+const LINKKEY="glide-cal-links", SYNC_EVERY=15*60e3;
+let links={relay:"",items:[]}, syncing=false, lastSyncAt=0;
+function loadLinks(){
+  try{
+    const s=JSON.parse(localStorage.getItem(LINKKEY)||"null");
+    if(s&&Array.isArray(s.items)) links={relay:typeof s.relay==="string"?s.relay:"", items:s.items.filter(x=>x&&typeof x.url==="string")};
+  }catch(e){}
+}
+function saveLinks(){ try{ localStorage.setItem(LINKKEY,JSON.stringify(links)); }catch(e){} }
+function cleanLink(s){
+  s=String(s||"").trim().replace(/^webcals?:\/\//i,"https://");
+  if(!s) return null;
+  if(!/^[a-z]+:\/\//i.test(s)) s="https://"+s;
+  let u; try{ u=new URL(s); }catch(e){ return null; }
+  if(u.protocol==="http:") u.protocol="https:";
+  return u.protocol==="https:"&&u.hostname.includes(".") ? u.href : null;
+}
+function hashText(t){ let h=2166136261; for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0).toString(36)+":"+t.length; }
+const linkOf=c=>links.items.find(l=>l.calId===c.id);
+function unlink(c){ const n=links.items.length; links.items=links.items.filter(l=>l.calId!==c.id); if(links.items.length!==n) saveLinks(); }
+function ago(t){
+  const m=Math.round((Date.now()-t)/6e4);
+  return m<1?"just now":m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} h ago`:new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+}
+function countText(c){
+  const base=`${c.count.toLocaleString()} events`, l=linkOf(c);
+  if(!l) return base;
+  return base+(l.err?" · sync problem":l.last?` · synced ${ago(l.last)}`:" · linked");
+}
+function refreshAges(){
+  document.querySelectorAll(".meta .c[data-cal]").forEach(el=>{ const c=cals.find(x=>x.id===el.dataset.cal); if(c) el.textContent=countText(c); });
+}
+function linkError(e){
+  if(e.blocked) return "Apple won't let Glide read this link directly. Set up the relay (see the README) and paste its address into Relay.";
+  if(e.notIcs) return "That link didn't return a calendar. Copy it again from Share Link.";
+  if(e.status===404) return "Link not found. Check that Public Calendar is still on.";
+  if(e.relayDown) return "Couldn't reach the relay. Check its address, and on iPhone that Tailscale is on if the relay is on your Pi.";
+  if(e.relay&&e.status===403) return "The relay refused this app's address. Check ALLOWED_ORIGIN on the relay.";
+  if(e.relay) return `The relay couldn't fetch the calendar (error ${e.status}).`;
+  if(e.status) return `The calendar server said error ${e.status}.`;
+  return "Couldn't reach the calendar. Glide will try again.";
+}
+const tag=(e,o)=>Object.assign(e instanceof Error?e:new Error(String(e)),o);
+async function fetchLinked(item){
+  const opt={cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"};
+  if(item.via!=="relay"){
+    try{
+      const r=await fetch(item.url,opt);
+      if(!r.ok) throw tag(new Error("status"),{status:r.status});
+      const t=await r.text(); item.via="direct"; return t;
+    }catch(e){
+      if(e.status) throw e;                                    // the server answered with an error
+      if(item.via==="direct") throw e;                         // worked before, so this is a network hiccup
+      if(!links.relay) throw tag(e,{blocked:true});            // most likely the browser blocked it (no CORS)
+    }
+  }
+  if(!links.relay) throw tag(new Error("no relay"),{blocked:true});
+  let r;
+  try{ r=await fetch(links.relay,{...opt,method:"POST",headers:{"Content-Type":"text/plain"},body:item.url}); }
+  catch(e){ throw tag(e,{relayDown:true}); }
+  if(!r.ok) throw tag(new Error("relay"),{status:r.status,relay:true});
+  const t=await r.text(); item.via="relay"; return t;
+}
+async function syncLink(item){
+  const text=await fetchLinked(item);
+  if(!/BEGIN:VCALENDAR/i.test(text)) throw tag(new Error("not ics"),{notIcs:true});
+  const h=hashText(text); let c=cals.find(x=>x.id===item.calId);
+  if(c&&h===item.h) return {c,changed:false};
+  const {cal,masters}=parseICS(text);
+  if(c){ keepPins(c.masters,masters); c.masters=masters; }
+  else {
+    const name=cal.name||item.name||"Linked calendar", source=sourceOf(cal.prodid,item.url);
+    c=cals.find(x=>!x.sample&&x.name===name&&x.source===source&&!links.items.some(l=>l!==item&&l.calId===x.id));
+    if(c){ keepPins(c.masters,masters); c.masters=masters; } else c=makeCal(name,source,masters);
+    item.calId=c.id;
+  }
+  item.name=c.name; item.h=h;
+  colorCss(c); expandCal(c);
+  return {c,changed:true};
+}
+function dropSamples(){ if(cals.some(c=>c.sample)){ cals=cals.filter(c=>!c.sample); return true; } return false; }
+async function syncAll(loud){
+  if(syncing||!links.items.length) return;
+  if(navigator.onLine===false){ if(loud) toast("You're offline. Glide will sync when you're back online."); return; }
+  syncing=true; lastSyncAt=Date.now();
+  let changedAny=false; const fresh=[];
+  for(const it of links.items){
+    try{ const r=await syncLink(it); it.last=Date.now(); it.err=""; it.warned=false; if(r.changed) changedAny=true; }
+    catch(e){ it.err=linkError(e); if(loud||!it.warned){ fresh.push(it); it.warned=true; } }
+  }
+  syncing=false;
+  if(changedAny){ dropSamples(); changed(); } else renderList();
+  saveLinks();
+  if(fresh.length) toast(fresh.length===1?`${fresh[0].name||"A linked calendar"}: ${fresh[0].err}`:`${fresh.length} linked calendars didn't sync. Open the drawer for details.`);
+}
+let adding=false;
+async function addLink(){
+  if(adding) return;
+  const inp=$("#linkIn"), url=cleanLink(inp.value);
+  if(!url){ toast("Paste the calendar's link. It starts with webcal:// or https://"); return; }
+  if(links.items.some(l=>l.url===url)){ toast("That calendar is already linked."); return; }
+  const it={url}; adding=true; $("#linkAdd").textContent="…";
+  try{
+    const r=await syncLink(it); it.last=Date.now(); links.items.push(it); saveLinks();
+    inp.value=""; const had=dropSamples(); changed(); confetti(); sfx.done(); buzz([12,40,12]);
+    toast(`Linked ${r.c.name} · ${r.c.count.toLocaleString()} events${had?" · examples removed":""}. It refreshes every 15 minutes while Glide is open.`);
+  }catch(e){ toast(linkError(e)); }
+  finally{ adding=false; $("#linkAdd").textContent="Add"; }
+}
+function setRelay(val){
+  const v=val.trim()?cleanLink(val):"";
+  if(v===null){ toast("That relay address doesn't look right. It should start with https://"); $("#relayIn").value=links.relay; return; }
+  if(v===links.relay) return;
+  links.relay=v; links.items.forEach(l=>{ delete l.via; l.warned=false; }); saveLinks();
+  $("#relayIn").value=v;
+  if(v) syncAll(true);
+}
+function startLinks(){
+  loadLinks();
+  $("#relayIn").value=links.relay;
+  $("#linkAdd").onclick=addLink;
+  $("#linkIn").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addLink(); } });
+  $("#relayIn").addEventListener("change",e=>setRelay(e.target.value));
+  $("#relayIn").addEventListener("keydown",e=>{ if(e.key==="Enter") e.target.blur(); });
+  renderList();
+  setTimeout(()=>syncAll(false),600);
+  setInterval(()=>{ if(document.visibilityState==="visible") syncAll(false); },SYNC_EVERY);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-lastSyncAt>5*60e3) syncAll(false); });
+  addEventListener("online",()=>syncAll(false));
+}
+
 const drop=$("#drop"); let dragDepth=0;
 addEventListener("dragenter",e=>{ if(e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){ e.preventDefault(); dragDepth++; drop.hidden=false; } });
 addEventListener("dragover",e=>{ if(!drop.hidden) e.preventDefault(); });
@@ -2016,7 +2159,8 @@ if(innerWidth>=1000) toggleDrawer(true);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",readTheme);
 new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class","style"]});
 if(document.fonts) document.fonts.ready.then(kick);
-setInterval(()=>{ renderBoard(); kick(); },60000);
+setInterval(()=>{ renderBoard(); refreshAges(); kick(); },60000);
+startLinks();
 })();
 if("serviceWorker" in navigator) addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});

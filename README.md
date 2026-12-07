@@ -1,7 +1,7 @@
 # Glide Calendar
 
-A self-contained web app. Everything it needs is in this folder; it makes no requests to other sites.
-Calendars you import are stored in the browser on each device and are never uploaded.
+A self-contained web app. Everything it needs is in this folder. It only contacts other sites for calendar links you add.
+Calendars you import or link are stored in the browser on each device and are never uploaded.
 
 ## Put it on GitHub Pages
 
@@ -22,6 +22,45 @@ Open the installed app once while online. After that it also opens offline.
 - The installed app has its own storage, separate from Safari and separate on each device. Import your calendars inside the installed app, on the Mac and on the iPhone.
 - Data belongs to the address. If you later move the app to a different address (for example from GitHub Pages to a Raspberry Pi), import again there.
 - To update: upload the new files over the old ones. The app picks up a new version the second time you open it after the upload.
+
+## Keep Apple calendars in sync
+
+Glide can follow a calendar link instead of a one-off import. It refreshes linked calendars when it opens and every 15 minutes while it's open.
+
+1. On iPhone, open Calendar → **Calendars** → the ⓘ next to an iCloud calendar → turn on **Public Calendar** → **Share Link…** → **Copy**. Do this for each calendar you want.
+2. In Glide, open the drawer, paste the link into **Link** and tap **Add**. Do this on each device, inside the installed app.
+
+Things to know:
+
+- A public calendar can be read by anyone who has its link. The link is long and random and Apple doesn't list it anywhere, but keep it to yourself. Turning Public Calendar off makes the link stop working.
+- The links are saved in the browser on each device, never in this repository.
+- Apple's version wins: make changes in Apple Calendar. Edits made in Glide to a linked calendar are replaced the next time that calendar changes in Apple Calendar.
+- Only iCloud calendars have Public Calendar. A Google calendar's "Secret address in iCal format" works as a link too.
+
+### If Glide says Apple blocked the link
+
+Web pages can only read another site's files if that site allows it, and calendar servers usually don't. In that case Glide needs a relay: a tiny program that fetches the calendar for it. The relay only fetches iCloud and Google Calendar links, only answers this app's web address, and keeps and logs nothing. Two ways to run one; you need only one.
+
+**Cloudflare Worker (free, works anywhere):**
+
+1. Sign up at cloudflare.com, then open **Workers & Pages** → **Create application** → **Create Worker** → **Deploy**.
+2. Click **Edit code**, replace everything with the contents of `relay/cloudflare-worker.js`, and click **Deploy**.
+3. If Glide doesn't run at `https://andrewcopeland20.github.io`, change `ALLOWED_ORIGIN` at the top of the file to its address.
+4. Copy the Worker's address (it ends in `.workers.dev`) into Glide's **Relay** field.
+
+Cloudflare carries the calendar on its way to you, so it can see the link and the events in transit.
+
+**Raspberry Pi with Tailscale (only your devices can reach it):**
+
+1. Install Tailscale on the Pi, the Mac and the iPhone, signed in to the same account.
+2. Copy `relay/pi_relay.py` to the Pi and run it: `python3 pi_relay.py`. To start it on every boot, add this line with `crontab -e`:
+
+       @reboot python3 /full/path/to/pi_relay.py
+
+3. On the Pi: `tailscale serve --bg --https=443 localhost:8787`
+4. Put `https://<pi-name>.<your-tailnet>.ts.net` into Glide's **Relay** field.
+
+Calendars only sync while the Pi is on and, on the iPhone, while Tailscale is connected.
 
 ## Run it on a Raspberry Pi instead
 
