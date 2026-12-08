@@ -198,6 +198,8 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 .gstate:empty{display:none}
 #gPill{position:absolute;z-index:30;left:50%;top:12px;transform:translateX(-50%);border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;background:var(--ink);color:var(--plot);box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
 #gPill[hidden]{display:none}
+#upPill{position:absolute;z-index:31;left:50%;top:54px;transform:translateX(-50%);border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;background:var(--ink);color:var(--plot);box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+#upPill[hidden]{display:none}
 .sunin{flex:1;min-width:0;border:0;border-radius:999px;background:var(--band);padding:7px 12px;font:inherit;font-size:13px;color:var(--ink)}
 .pad svg{width:16px;height:16px;display:block;margin:auto}
 body.glass #find,body.glass .cdc{background:var(--g-chrome);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--g-edge)}
@@ -229,6 +231,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
     </div>
     <div id="board" aria-label="Countdowns"></div>
     <button id="gPill" hidden></button>
+    <button id="upPill" hidden></button>
     <div class="hint" id="hint"></div>
     <div class="pad">
       <div class="grp"><i>DAYS</i><button data-z="x-" aria-label="Fewer pixels per day">−</button><button data-z="x+" aria-label="More pixels per day">+</button></div>
@@ -2450,7 +2453,18 @@ setInterval(()=>{ renderBoard(); refreshAges(); kick(); },60000);
 startLinks();
 startGoogle();
 })();
-if("serviceWorker" in navigator) addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
+if("serviceWorker" in navigator){
+  addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); setTimeout(swCheck,1500); });
+  // Glide opens instantly from its saved copy; this asks for a newer version in the background.
+  let swLast=0;
+  const swCheck=()=>{ const c=navigator.serviceWorker.controller; if(!c||navigator.onLine===false||Date.now()-swLast<10*60e3) return; swLast=Date.now(); c.postMessage({type:"glide-check"}); };
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") swCheck(); });
+  navigator.serviceWorker.addEventListener("message",e=>{
+    if(!e.data||e.data.type!=="glide-update") return;
+    const b=document.getElementById("upPill"); if(!b) return;
+    b.textContent="New version of Glide · Tap to update"; b.hidden=false; b.onclick=()=>location.reload();
+  });
+}
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 </script>
 
