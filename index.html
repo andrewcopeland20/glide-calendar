@@ -163,6 +163,23 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 #pop h3{margin:6px 0 4px;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.15;text-wrap:balance;padding-right:24px}
 #pop .when{font-size:14px;font-variant-numeric:tabular-nums}
 #pop .where{font-size:13px;color:var(--muted);margin-top:4px}
+#pop button.when{display:block;width:100%;margin:0;padding:2px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+#pop button.when:hover{border-bottom-color:var(--grid-strong)}
+#pop button.when:focus-visible{outline:0;border-bottom-color:var(--accent)}
+#pop .whenEd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:4px 6px;align-items:center;margin-top:4px;font-size:13px}
+#pop .whenEd .lb{grid-column:1/-1;margin-top:4px;font-size:12px;font-weight:600;color:var(--muted)}
+#pop .whenEd input[type=date],#pop .whenEd input[type=time]{width:100%;min-width:0;box-sizing:border-box;padding:5px 7px;border:0;border-radius:9px;background:var(--band);color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+#pop .whenEd input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+#pop .whenEd.allday input[type=time]{display:none}
+#pop .whenEd.allday input[type=date]{grid-column:1/-1}
+#pop .whenEd .ad{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-weight:600}
+#pop .whenEd .err{grid-column:1/-1;min-height:0;color:#C4372A;font-size:12px}
+#pop .whenEd .err:empty{display:none}
+#pop .whenEd .btns{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+#pop .whenEd .btns button{border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;background:var(--band);color:var(--ink)}
+#pop .whenEd .btns .save{background:var(--accent);color:var(--accent-ink)}
+#pop .whenEd .btns .save:disabled{opacity:.45}
+@supports (-webkit-touch-callout:none){ #pop .whenEd input[type=date],#pop .whenEd input[type=time]{-webkit-appearance:none;appearance:none;min-height:34px;text-align:left} }
 #pop .notes{font-size:13px;color:var(--muted);margin-top:8px;max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #pop .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:var(--band);font-size:16px}
 
@@ -309,7 +326,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>Drag an event to move it. Drag its top or bottom edge to resize. Times snap to 15 minutes.</li>
         <li>Drag on empty space to add an event. Zoomed in, it stays inside one day. Zoomed out, or in the all-day strip, it spans whole days.</li>
         <li>On a touch screen, press and hold first, then drag.</li>
-        <li>Tap an event to rename it, move it to another calendar, pin it to the countdown, or delete it.</li>
+        <li>Tap an event to rename it, change its date and time (tap the date line), move it to another calendar, pin it to the countdown, or delete it.</li>
         <li><kbd>⌘Z</kbd> undoes. With a mouse, hold <kbd>Space</kbd> and drag to pan.</li>
         <li>Hold <kbd>F</kbd> for the lens. Press <kbd>/</kbd> to search.</li>
         <li>The Line setting controls the sunrise and sunset line: off, fading in near the pointer, or always shown.</li>
@@ -1604,7 +1621,9 @@ function openPop(o,he,r,opts){
   const ttl=mk("input","ttl"); ttl.id="popTitle"; ttl.value=o.M.t; ttl.placeholder="Title"; ttl.autocomplete="off"; ttl.setAttribute("aria-label","Event title");
   ttl.onchange=()=>retitle(o,ttl.value);
   ttl.onkeydown=e=>{ if(e.key==="Enter") ttl.blur(); else if(e.key==="Escape"){ ttl.value=o.M.t; closePop(); } };
-  pop.append(cal,ttl,mk("div","when",fmtWhen(o)));
+  const when=mk(o.c.ro?"div":"button","when",fmtWhen(o));
+  if(!o.c.ro){ when.type="button"; when.title="Change date and time"; when.setAttribute("aria-label",`${fmtWhen(o)}. Change date and time`); when.onclick=()=>editWhen(o,when); }
+  pop.append(cal,ttl,when);
   if(o.M.r||o.M.ri) pop.append(mk("div","where","Repeats · moving or deleting changes only this one"));
   if(o.M.l) pop.append(mk("div","where",o.M.l));
   if(o.M.n) pop.append(mk("div","notes",o.M.n));
@@ -1628,6 +1647,66 @@ function openPop(o,he,r,opts){
   pop.style.left=left+"px"; pop.style.top=topY+"px";
   pop.style.transformOrigin=`${(bl+br)/2-left}px ${(bt+bb)/2-topY}px`;
   if(opts.focus){ ttl.focus(); ttl.select(); }
+}
+// Edit the date and time in the popover. Saving goes through applyEdit, the same path as a drag.
+const ymdL=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`, hmL=d=>`${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function editWhen(o,whenEl){
+  const mk=(tag,cls,txt)=>{ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; };
+  const inp=(type,label)=>{ const n=mk("input"); n.type=type; n.required=true; n.setAttribute("aria-label",label); return n; };
+  const f=mk("form","whenEd"); f.noValidate=true;
+  const ad=mk("label","ad"), cb=inp("checkbox","All day"); cb.required=false; cb.checked=!!o.a; ad.append(cb,document.createTextNode("All day"));
+  const sd=inp("date","Start date"), st=inp("time","Start time"), ed=inp("date","End date"), et=inp("time","End time");
+  if(o.a){ sd.value=ymd(o.sd); ed.value=ymd(o.ed-1); st.value="09:00"; et.value="10:00"; }
+  else { const s=new Date(o.s), e=new Date(Math.max(o.e,o.s)); sd.value=ymdL(s); st.value=hmL(s); ed.value=ymdL(e); et.value=hmL(e); }
+  const err=mk("div","err"), btns=mk("div","btns"), cancel=mk("button","","Cancel"), save=mk("button","save","Save");
+  cancel.type="button"; save.type="submit"; btns.append(cancel,save);
+  f.append(ad,mk("div","lb","Starts"),sd,st,mk("div","lb","Ends"),ed,et,err,btns);
+  f.classList.toggle("allday",cb.checked);
+  const pd=x=>{ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x); return m?dnOf(+m[1],+m[2]-1,+m[3]):null; };
+  const pt=x=>{ const m=/^(\d{1,2}):(\d{2})/.exec(x); return m&&+m[1]<24&&+m[2]<60?(+m[1])*60+(+m[2]):null; };
+  const read=()=>{   // an edit like applyEdit takes, or a message saying what's wrong
+    const a=pd(sd.value), b=pd(ed.value);
+    if(a==null||b==null) return "Pick a date";
+    if(cb.checked) return b<a?"Ends before it starts":{a:true, sd:a, ed:b+1};
+    const x=pt(st.value), y=pt(et.value); if(x==null||y==null) return "Pick a time";
+    const s=atMin(a,x), e=atMin(b,y); return e<s?"Ends before it starts":{a:false, s, e};
+  };
+  const check=()=>{ const d=read(); err.textContent=typeof d==="string"?d:""; save.disabled=typeof d==="string"; return d; };
+  let prev=read();   // the last valid start and end
+  const keep=()=>{ const d=read(); if(typeof d==="object") prev=d; check(); };
+  const startVal=()=>{ const a=pd(sd.value); if(a==null) return null; if(cb.checked) return {a:true, v:a}; const x=pt(st.value); return x==null?null:{a:false, v:atMin(a,x)}; };
+  const startMoved=()=>{   // moving the start keeps the length, like dragging does
+    const n=startVal();
+    if(n&&typeof prev==="object"&&n.a===prev.a){
+      if(n.a){ const dd=n.v-prev.sd; if(dd) ed.value=ymd(prev.ed-1+dd); }
+      else { const dd=n.v-prev.s; if(dd){ const e=new Date(prev.e+dd); ed.value=ymdL(e); et.value=hmL(e); } }
+    }
+    keep();
+  };
+  sd.onchange=st.onchange=startMoved;
+  ed.onchange=et.onchange=keep;
+  cb.onchange=()=>{
+    f.classList.toggle("allday",cb.checked);
+    if(cb.checked&&et.value==="00:00"&&pd(ed.value)>pd(sd.value)) ed.value=ymd(pd(ed.value)-1);   // ends at midnight: the last day is the day before
+    keep(); fitPop();
+  };
+  const close=()=>{ f.replaceWith(whenEl); fitPop(); whenEl.focus(); };
+  cancel.onclick=close;
+  f.onkeydown=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); } };
+  f.onsubmit=e=>{
+    e.preventDefault(); const d=check(); if(typeof d==="string") return;
+    if(d.a===!!o.a&&(d.a?(d.sd===o.sd&&d.ed===o.ed):(d.s===o.s&&d.e===o.e))){ close(); return; }
+    if(!o.c.occ.includes(o)){ close(); return; }
+    const no=applyEdit(o,d); sfx.snap(); buzz(10);
+    reopen(no); if(no) toast(fmtWhen(no),true);
+  };
+  whenEl.replaceWith(f); check(); fitPop();
+  if(matchMedia("(pointer:fine)").matches) sd.focus();
+}
+function fitPop(){   // keep a taller popover on screen
+  if(pop.hidden) return;
+  const r=pop.getBoundingClientRect();
+  if(r.bottom>innerHeight-12) pop.style.top=Math.max(12,innerHeight-12-r.height)+"px";
 }
 function closePop(){
   if(pop.hidden) return;
@@ -1667,6 +1746,7 @@ function deleteOcc(o){
 function applyEdit(o,d){   // move or resize; a repeating event is changed for this one date only
   const c=o.c, M=o.M; pushUndo([c]); let N=M;
   if(M.r){ M.x=(M.x||[]).concat(keyOfOcc(o)); N={t:M.t,a:M.a}; if(M.l) N.l=M.l; if(M.n) N.n=M.n; c.masters.push(N); }
+  N.a=!!d.a;
   if(d.a){ const f=fromDn(d.sd); N.w=[f.y,f.m,f.d,0,0,0]; N.dur=d.ed-d.sd; }
   else { const t=new Date(d.s); N.w=[t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes(),0]; N.dur=d.e-d.s; }
   N.z="L"; expandCal(c); changed();
@@ -2106,6 +2186,8 @@ function gBody(M){
   const tz=Intl.DateTimeFormat().resolvedOptions().timeZone, s=toMs(M.w,M.z);
   return {summary:M.t, start:{dateTime:new Date(s).toISOString(),timeZone:tz}, end:{dateTime:new Date(s+Math.max(0,M.dur)).toISOString(),timeZone:tz}};
 }
+// A patch merges into Google's copy, so clear the other kind of start/end (all-day date vs dateTime).
+function gPatchBody(M){ const b=gBody(M); for(const k of ["start","end"]) b[k]=M.a?{...b[k],dateTime:null,timeZone:null}:{...b[k],date:null}; return b; }
 const sk=(cal,id)=>cal+"\n"+id;
 // Compare what's in Glide with what Google had at the last sync, and list the changes to send.
 function gPlan(){
@@ -2158,16 +2240,16 @@ async function gPush(){
         p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k};
       } else if(p.op==="patch"){
         const k=gKey(p.M);
-        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
         catch(e){ if(!e.gone) throw e; delete gst.shadow[sk(p.c.gid,p.M.g)]; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
       } else if(p.op==="move"){
         const k=gKey(p.M);
         const res=await gFetch("POST",`/calendars/${enc(p.from)}/events/${enc(p.M.g)}/move?destination=${enc(p.c.gid)}`);
         delete gst.shadow[sk(p.from,p.M.g)]; if(res&&res.id) p.M.g=res.id;
-        await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k};
+        await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k};
       } else if(p.op==="restore"){
         const k=gKey(p.M);
-        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,{...gBody(p.M),status:"confirmed"}); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,{...gPatchBody(p.M),status:"confirmed"}); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
         catch(e){ if(!e.gone) throw e; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
       } else if(p.op==="delete"){
         if(dels.length>GMAXDEL) continue;
