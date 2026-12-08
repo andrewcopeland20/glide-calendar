@@ -11,7 +11,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Glide">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- black-translucent lets the background run up behind the clock and battery on an iPhone home-screen app -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- launch screens for iPhone home-screen app, one per screen size (portrait) -->
+<link rel="apple-touch-startup-image" href="icons/splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1260x2736.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
 <meta name="theme-color" content="#D6EBFA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1330" media="(prefers-color-scheme: dark)">
 </head>
@@ -26,6 +39,10 @@ html{box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0p
 body{margin:0;font-size:14px;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,select{-webkit-user-select:text;user-select:text}
 [hidden]{display:none!important}
+/* iPhone home-screen app: the clock and battery sit over the background in white, so shade the strip behind them a little in light mode */
+@media (display-mode: standalone){ body::before{content:"";position:fixed;z-index:60;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 8px);background:linear-gradient(rgba(21,32,43,.30),rgba(21,32,43,0));pointer-events:none} }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body::before{display:none} }
+:root[data-theme="dark"] body::before{display:none}
 /* Layout: one full-screen canvas (days on X, hours on Y), a floating rounded header, a slide-out calendar drawer on the left. */
 :root{
   --bg:#E8EDF1; --plot:#F8FAFB; --chrome:#FFFFFF; --band:#F1F5F8;
@@ -223,6 +240,7 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 #pop .acts button{border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;background:var(--band)}
 #pop .acts .on{background:var(--accent);color:var(--accent-ink)}
 #pop .acts .armed{background:#C4372A;color:#fff}
+#pop .acts .urg.on{background:#C4372A;color:#fff}
 #find{position:absolute;top:60px;left:68px;right:12px;max-width:430px;display:flex;align-items:center;gap:6px;background:var(--chrome);border-radius:999px;box-shadow:var(--shadow);padding:5px 6px 5px 14px;z-index:3}
 #find input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;color:var(--ink)}
 #find input:focus{outline:0}
@@ -361,6 +379,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>Drag on empty space to add an event. Zoomed in, it stays inside one day. Zoomed out, or in the all-day strip, it spans whole days.</li>
         <li>On a touch screen, press and hold first, then drag.</li>
         <li>Tap an event to rename it, change its date and time (tap the date line), make it repeat, add a location or notes, move it to another calendar, pin it to the countdown, or delete it.</li>
+        <li><b>Mark urgent</b> makes an event hop every few seconds until it's over. The mark stays on this device and isn't sent to Google.</li>
         <li>Tap a location to open it in Maps. Web links in notes open too.</li>
         <li>When you change or delete one date of a repeating event, Glide asks whether you mean just that one or all of them.</li>
         <li><kbd>⌘Z</kbd> undoes. With a mouse, hold <kbd>Space</kbd> and drag to pan.</li>
@@ -616,6 +635,7 @@ let sunPt=null, sunK=[0,0], sunX=0, sunD=0;   // sunrise/sunset line: pointer po
 let drag=null, lensOn=false, lensD=0, lensV=0, lensF=0, hitM=null, matches=[], findIdx=-1, ring=null;
 const rubber=x=>(1-1/(x*0.55/140+1))*140;
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HOP_EVERY=8000, HOP_MS=900;   // urgent events hop for 0.9 s every 8 s
 let theme = {}, G = {}, RAMP = [];
 function setOn(c,on){
   if(on===c.on) return;
@@ -861,7 +881,7 @@ function resize(){
   clampView(); kick();
 }
 
-let raf=0, lastT=0, animating=false, sweep=0, lastBig=0, bigCount=0;
+let raf=0, lastT=0, animating=false, sweep=0, lastBig=0, bigCount=0, hopNext=Infinity, hopT=0;
 function kick(){ if(!raf) raf=requestAnimationFrame(frame); }
 let anim=null, vel=null;
 function frame(t){
@@ -926,6 +946,7 @@ function frame(t){
   }
   draw(t);
   if(more||animating) kick(); else lastT=0;
+  clearTimeout(hopT); if(!more&&!animating&&hopNext<Infinity) hopT=setTimeout(kick,Math.max(16,hopNext));   // wake for the next urgent hop
 }
 
 function animateTo(o){
@@ -987,7 +1008,7 @@ function draw(now){
   if(draw.ad!==adTarget){ draw.ad=adTarget; stage.style.setProperty("--ad",adTarget+"px"); }
   const td=todayDn(), hot=o=>o===hover||o===sel;
   NOW=now;
-  hits=[]; animating=false; lastBig=bigCount; bigCount=0;
+  hits=[]; animating=false; hopNext=Infinity; lastBig=bigCount; bigCount=0;
 
   // ground
   const scene=glass?(ui.scene==="photo"&&!bgImg?"sky":ui.scene):"";
@@ -1330,6 +1351,14 @@ function bubble(x,y,w,h,o,hot,isAllDay,k){
   if(k<=0.01) return;
   let al=1;
   if(drag&&o===drag.o) al=0.3;
+  if(o.M.u&&!RM&&w>6&&h>6&&o!==sel&&!(drag&&o===drag.o)){   // urgent: a quick double hop every few seconds until it's over
+    const now=Date.now(), end=o.a?midOf(o.ed):Math.max(o.e,o.s+6e4);
+    if(end>now){
+      const P=HOP_EVERY, ph=(now+Math.floor(o.j*P))%P;
+      if(ph<HOP_MS){ const f=ph/HOP_MS, b=Math.abs(Math.sin(f*2*Math.PI))*(1-f)*Math.min(12,h*0.4); y-=b; animating=true; }
+      else hopNext=Math.min(hopNext,P-ph);
+    }
+  }
   if(hitM){   // search: matches pulse, everything else dims
     if(!hitM.has(o.M)) al*=0.2;
     else if(w>6&&h>6){ const p=1.6*(0.5+0.5*Math.sin(NOW/170+o.j*6)); x-=p; y-=p; w+=2*p; h+=2*p; }
@@ -1686,7 +1715,10 @@ function openPop(o,he,r,opts){
     if(!del.classList.contains("armed")){ del.classList.add("armed"); del.textContent="Confirm delete"; clearTimeout(armT); armT=setTimeout(()=>{ del.classList.remove("armed"); del.textContent=delTxt; },3000); return; }
     deleteOcc(o);
   };
-  acts.append(pin,del); pop.append(acts);
+  const urgTxt=()=>o.M.u?"Urgent":"Mark urgent", urg=mk("button",o.M.u?"on urg":"urg",urgTxt());
+  urg.title="Urgent events hop now and then until they're over";
+  urg.onclick=()=>{ if(o.M.u) delete o.M.u; else o.M.u=true; urg.className=o.M.u?"on urg":"urg"; urg.textContent=urgTxt(); sfx[o.M.u?"on":"off"](); save(); kick(); };
+  acts.append(pin,urg,del); pop.append(acts);
   const x=mk("button","x","✕"); x.setAttribute("aria-label","Close"); x.onclick=closePop; pop.append(x);
   pop.hidden=false; placePop(he,r);
   if(opts.focus){ ttl.focus(); ttl.select(); }
@@ -2892,13 +2924,16 @@ function gApply(f){
         const gone=masters.filter(m=>m.g===e.id||e.status==="cancelled"&&m.rg===e.id);
         if(gone.length){ masters=masters.filter(m=>!gone.includes(m)); for(const m of gone) delete shadow[sk(it.id,m.g)]; }
         const M=gToMaster(e);
-        if(M&&inWin(M)){ if(gone.some(m=>m.pin)) M.pin=true; masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); }
+        if(M&&inWin(M)){ if(gone.some(m=>m.pin)) M.pin=true; if(gone.some(m=>m.u)) M.u=true; masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); }
       }
     } else {
       masters=[];
       for(const k of Object.keys(shadow)) if(k.startsWith(it.id+"\n")) delete shadow[k];
       for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); } }
-      if(c){ const pins=new Set(c.masters.filter(m=>m.pin).map(pinOf)); for(const M of masters) if(pins.has(M.g)||pins.has(M.t+"|"+M.w.join())) M.pin=true; }
+      if(c){
+        const mark=k=>new Set(c.masters.filter(m=>m[k]).map(pinOf)), pins=mark("pin"), urg=mark("u");
+        for(const M of masters){ const a=M.g, b=M.t+"|"+M.w.join(); if(pins.has(a)||pins.has(b)) M.pin=true; if(urg.has(a)||urg.has(b)) M.u=true; }
+      }
     }
     if(c){ c.masters=masters; c.name=name; }
     else { c=makeCal(name,"Google",masters); c.on=it.primary||it.selected!==false; const col=hexHsl(it.backgroundColor); if(col) c.color=col; }
