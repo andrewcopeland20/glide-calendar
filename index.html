@@ -165,6 +165,7 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 #pop h3{margin:6px 0 4px;font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.15;text-wrap:balance;padding-right:24px}
 #pop .when{font-size:14px;font-variant-numeric:tabular-nums}
 #pop .where{font-size:13px;color:var(--muted);margin-top:4px}
+#pop .ghost{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.4}
 #pop button.when{display:block;width:100%;margin:0;padding:2px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
 #pop button.when:hover{border-bottom-color:var(--grid-strong)}
 #pop button.when:focus-visible{outline:0;border-bottom-color:var(--accent)}
@@ -273,7 +274,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
   <main id="stage">
     <canvas id="cv" aria-label="Calendar canvas"></canvas>
     <div id="find" hidden>
-      <input id="findIn" type="search" placeholder="Search events" aria-label="Search events" autocomplete="off">
+      <input id="findIn" type="search" placeholder="Search titles, places and notes" aria-label="Search titles, places and notes" autocomplete="off">
       <span id="findN"></span>
       <button id="findPrev" aria-label="Previous match">‹</button><button id="findNext" aria-label="Next match">›</button><button id="findClose" aria-label="Close search">✕</button>
     </div>
@@ -337,7 +338,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>New events go to the calendar you last picked in an event's calendar menu.</li>
         <li>Repeating events, location and notes go to Google too. When you change one date of a repeating event, Glide asks whether to change just that one or all of them.</li>
         <li>Notes you edit in Glide are saved as plain text, so bold or links styled in Google become plain words and web addresses.</li>
-        <li>Glide loads 3 months back and about a year ahead.</li>
+        <li>Glide loads 3 months back and about a year ahead. Search still finds Google events outside that, and shows them view only.</li>
         <li>Google's sign-in lasts about an hour. Glide renews it when you open the app; if it can't, tap <b>Reconnect Google</b>. Edits made meanwhile wait here and go out after you reconnect.</li>
       </ol>
     </details>
@@ -363,7 +364,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>Tap a location to open it in Maps. Web links in notes open too.</li>
         <li>When you change or delete one date of a repeating event, Glide asks whether you mean just that one or all of them.</li>
         <li><kbd>⌘Z</kbd> undoes. With a mouse, hold <kbd>Space</kbd> and drag to pan.</li>
-        <li>Hold <kbd>F</kbd> for the lens. Press <kbd>/</kbd> to search.</li>
+        <li>Hold <kbd>F</kbd> for the lens. Press <kbd>/</kbd> to search titles, places and notes.</li>
         <li>The Line setting controls the sunrise and sunset line: off, fading in near the pointer, or always shown.</li>
         <li>Edits to Google calendars go to Google. Other edits are saved in this browser only, and re-importing a calendar replaces changes made to its events here.</li>
       </ul>
@@ -695,23 +696,23 @@ function save(){
 let viewSaveT=0;
 function saveViewSoon(){ clearTimeout(viewSaveT); viewSaveT=setTimeout(save,600); }
 
+function mkOcc(M,c,st,em){
+  if(em===undefined) em=titleEmoji(M.t);
+  if(M.a) return {a:true, sd:st, ed:st+M.dur, M, c, em, j:Math.random()};
+  const o={a:false, s:st, e:st+M.dur, M, c, em, j:Math.random(), segs:[]};
+  const e = Math.max(o.e, st+15*6e4); let cur=st, guard=0;
+  while(cur<e && guard++<62){
+    const L=locOf(cur), f=fromDn(L.dn), mid=new Date(f.y,f.m,f.d+1).getTime(), end=Math.min(e,mid);
+    o.segs.push({d:L.dn, h0:L.h, h1: end===mid ? 24 : locOf(end).h, o});
+    cur=mid;
+  }
+  return o;
+}
 function expandCal(c){
   const td=todayDn(), winA=td-730, winB=td+730, occ=[];
   for(const M of c.masters){
     const em=titleEmoji(M.t);
-    for(const st of expandMaster(M,winA,winB)){
-      if(M.a){ occ.push({a:true, sd:st, ed:st+M.dur, M, c, em, j:Math.random()}); }
-      else {
-        const o={a:false, s:st, e:st+M.dur, M, c, em, j:Math.random(), segs:[]};
-        const e = Math.max(o.e, st+15*6e4); let cur=st, guard=0;
-        while(cur<e && guard++<62){
-          const L=locOf(cur), f=fromDn(L.dn), mid=new Date(f.y,f.m,f.d+1).getTime(), end=Math.min(e,mid);
-          o.segs.push({d:L.dn, h0:L.h, h1: end===mid ? 24 : locOf(end).h, o});
-          cur=mid;
-        }
-        occ.push(o);
-      }
-    }
+    for(const st of expandMaster(M,winA,winB)) occ.push(mkOcc(M,c,st,em));
   }
   c.occ=occ; c.count=occ.length;
 }
@@ -732,7 +733,7 @@ function rebuild(){
   dayMap=new Map(); allDay=[];
   for(const c of cals){
     if(!c.on && !c.out) continue;
-    for(const o of c.occ){
+    for(const o of c.far?c.occ.concat(c.far):c.occ){
       if(o.a) allDay.push(o);
       else for(const sg of o.segs){ let a=dayMap.get(sg.d); if(!a) dayMap.set(sg.d,a=[]); a.push(sg); }
     }
@@ -1527,6 +1528,7 @@ function startGesture(e){
     const base={sx:p.x, sy:p.y, xs:v.xs, ys:v.ys, ax:v.x0+unX(p.x)/v.xs, ay:v.y0+unY(p.y)/v.ys, moved:false, samples:[{x:p.x,y:p.y,t:performance.now()}]};
     if(z!=="plot"){ gesture={mode:z,...base}; return; }
     const he=hitEntry(p.x,p.y), touch=p.type==="touch";
+    if(he&&he.o.ghost){ gesture={mode:"pan",...base}; return; }   // far-off Google match: view only
     // mouse and pen: dragging edits. Hold Space to pan instead.
     if(!touch && !spaceDown && e && e.button===0){ gesture={mode:"edit", he, kind:he?edgeOf(he,p.x,p.y,6):createKind(p.y), d0:dayAt(p.x), h0:hourAt(p.y), ...base}; return; }
     gesture={mode:"pan",...base};
@@ -1655,6 +1657,12 @@ function openPop(o,he,r,opts){
   pop.innerHTML="";
   pop.style.setProperty("--c",o.c.css.solid);
   const mk=(tag,cls,txt)=>{ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; };
+  if(o.ghost){
+    const cal=mk("div","cal"); cal.append(mk("i"),o.c.name);
+    pop.append(cal,mk("h3",null,o.M.t),mk("div","when",fmtWhen(o)),detailsBox({...o,c:{...o.c,ro:true}},mk),mk("div","ghost","Too far from today for Glide to keep in sync, so change it in Google Calendar."));
+    const x=mk("button","x","✕"); x.setAttribute("aria-label","Close"); x.onclick=closePop; pop.append(x);
+    pop.hidden=false; placePop(he,r); return;
+  }
   const cal=mk("div","cal"); cal.append(mk("i"));
   const sc=mk("select"); sc.id="popCal"; sc.setAttribute("aria-label","Calendar");
   for(const c of cals){ const op=mk("option",null,c.name); op.value=c.id; op.selected=c===o.c; sc.append(op); }
@@ -1680,7 +1688,10 @@ function openPop(o,he,r,opts){
   };
   acts.append(pin,del); pop.append(acts);
   const x=mk("button","x","✕"); x.setAttribute("aria-label","Close"); x.onclick=closePop; pop.append(x);
-  pop.hidden=false;
+  pop.hidden=false; placePop(he,r);
+  if(opts.focus){ ttl.focus(); ttl.select(); }
+}
+function placePop(he,r){
   const pw=pop.offsetWidth, ph=pop.offsetHeight, vw=innerWidth, vh=innerHeight;
   // sit beside the bubble and grow out of it
   const bl=Math.max(r.left+he.x,r.left+LW), br=Math.min(r.left+he.x+he.w,r.right), bt=Math.max(r.top+he.y,r.top+AX), bb=Math.min(r.top+he.y+he.h,r.bottom), m=10;
@@ -1689,7 +1700,6 @@ function openPop(o,he,r,opts){
   if(left<12){ left=Math.max(12,Math.min(vw-pw-12,(bl+br)/2-pw/2)); topY=bb+m; if(topY+ph>vh-12) topY=Math.max(12,bt-ph-m); }
   pop.style.left=left+"px"; pop.style.top=topY+"px";
   pop.style.transformOrigin=`${(bl+br)/2-left}px ${(bt+bb)/2-topY}px`;
-  if(opts.focus){ ttl.focus(); ttl.select(); }
 }
 // Edit the date and time in the popover. Saving goes through applyEdit, the same path as a drag.
 const ymdL=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`, hmL=d=>`${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
@@ -1934,13 +1944,13 @@ async function gSeriesRun(o,done,fn){
   if(gBusy){ toast("Google is busy. Try again in a moment."); return false; }
   gBusy=true; clearTimeout(gPushT);
   try{
-    await gPush(); await fn(); await gPull(); changedQuiet();
+    await gPush(); await fn(); if(!await gPull({full:true})) gAgain=true; changedQuiet();
     for(let i=undoStack.length-1;i>=0;i--) if(undoStack[i].some(s=>s.id===c.id)) undoStack.splice(i,1);   // Google has the change now
     sfx.snap(); toast(done); return true;
   }catch(e){
     if(e.auth) gShowPill();
     toast(e.mine?e.why:e.auth?"Reconnect Google, then try that again.":e.net?"Couldn't reach Google. Try again.":`Google didn't accept that${e.why?`: ${e.why}`:""}.`);
-    try{ await gPull(); changedQuiet(); }catch(_){}
+    try{ if(!await gPull({full:true})) gAgain=true; changedQuiet(); }catch(_){}
     return false;
   }finally{
     gBusy=false; gShowPill(); refreshAges();
@@ -2243,15 +2253,58 @@ function openQuickAdd(){
 $("#addBtn").onclick=()=>{ sfx.tap(); buzz(8); if(!pop.hidden&&$("#qaIn")) closePop(); else openQuickAdd(); };
 
 /* ---------- search ---------- */
+// Search looks at titles, places and notes. Glide keeps Google events from 3 months back to about a year ahead,
+// so it also asks Google for matches beyond those and shows them while the search is open.
+// Those are view only, since Glide doesn't keep them in sync.
+let farSig="";
+function setFar(far){
+  const sig=far.map(o=>o.c.id+":"+startOf(o)+":"+(o.M.g||o.M.t)).join("|");
+  for(const c of cals) delete c.far;
+  for(const o of far) (o.c.far||(o.c.far=[])).push(o);
+  if(sig!==farSig){ farSig=sig; rebuild(); }
+}
 function runSearch(keep){
   const q=$("#findIn").value.trim().toLowerCase(), cur=keep&&findIdx>=0?matches[findIdx]:null;
-  if($("#find").hidden||!q){ hitM=null; matches=[]; findIdx=-1; $("#findN").textContent=""; if(ring&&ring.hold) ring=null; kick(); return; }
+  if($("#find").hidden||!q){ hitM=null; matches=[]; findIdx=-1; $("#findN").textContent=""; if(ring&&ring.hold) ring=null; setFar([]); kick(); return; }
   hitM=new Set(); matches=[];
-  for(const c of cals){ if(!c.on) continue; for(const o of c.occ){ const M=o.M; if((M.t||"").toLowerCase().includes(q)||(M.l||"").toLowerCase().includes(q)){ hitM.add(M); matches.push(o); } } }
+  const has=M=>(M.t||"").toLowerCase().includes(q)||(M.l||"").toLowerCase().includes(q)||(M.n||"").toLowerCase().includes(q);
+  const far=[], gHits=gFar.get(q)||[];
+  for(const c of cals){
+    if(!c.on) continue;
+    for(const o of c.occ) if(has(o.M)){ hitM.add(o.M); matches.push(o); }
+    if(c.gid){
+      const ids=new Set(c.masters.map(M=>M.g));
+      for(const h of gHits){ if(h.gid!==c.gid||ids.has(h.e.id)) continue; const M=gToMaster(h.e); if(!M) continue; ids.add(M.g); const o=mkOcc(M,c,expandMaster(M,0,0)[0]); o.far=o.ghost=true; far.push(o); }
+    }
+  }
+  for(const o of far){ hitM.add(o.M); matches.push(o); }
+  setFar(far);
   matches.sort((a,b)=>startOf(a)-startOf(b));
-  findIdx=cur?matches.findIndex(o=>o.M===cur.M&&startOf(o)===startOf(cur)):-1;
+  findIdx=cur?matches.findIndex(o=>o.M===cur.M&&startOf(o)===startOf(cur)||o.ghost&&cur.ghost&&o.M.g===cur.M.g):-1;
   if(ring&&ring.hold){ if(findIdx>=0) ring.o=matches[findIdx]; else ring=null; }
   showFindCount(); kick();
+  gFarSearch(q);
+}
+// Ask Google for matches outside the dates Glide loads, a moment after typing stops.
+const gFar=new Map(); let gFarT=0;
+function gFarSearch(q){
+  clearTimeout(gFarT);
+  if(q.length<2||gFar.has(q)||!gst.on||!gst.win||!gTokOk()||navigator.onLine===false) return;
+  gFarT=setTimeout(async()=>{
+    if(gFar.has(q)) return;
+    const [wA,wB]=gst.win, out=[]; gFar.set(q,out);
+    try{
+      for(const c of gCals()){
+        if(!c.on) continue;
+        const base=`/calendars/${enc(c.gid)}/events?singleEvents=true&orderBy=startTime&maxResults=250&q=${enc(q)}&fields=items(id,status,summary,location,description,start,end,recurringEventId)`;
+        for(const end of [`&timeMax=${enc(new Date(wA).toISOString())}`,`&timeMin=${enc(new Date(wB).toISOString())}`]){
+          const j=await gFetch("GET",base+end);
+          for(const e of (j&&j.items)||[]) out.push({gid:c.gid,e});
+        }
+      }
+    }catch(e){ gFar.delete(q); return; }
+    if(!$("#find").hidden&&$("#findIn").value.trim().toLowerCase()===q) runSearch(true);
+  },600);
 }
 function showFindCount(){ $("#findN").textContent=matches.length?(findIdx>=0?`${findIdx+1} of ${matches.length}`:`${matches.length} found`):"No matches"; }
 function findStep(dir){
@@ -2634,9 +2687,9 @@ const GOOGLE_CLIENT_ID="847660504528-46fme0f1kvjcrnjqvsoprelscqsgvvee.apps.googl
 const GKEY="glide-cal-google", GAPI="https://www.googleapis.com/calendar/v3";
 const GSCOPE="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
 const GPULL_EVERY=2*60e3, GBACK=90, GAHEAD=400, GMAXDEL=15;
-let gst={cid:"",on:false,email:"",tok:"",exp:0,shadow:{},skip:[],last:0,silentFail:0,silentAt:0,nonce:"",mode:"",err:""};
-let gBusy=false, gAgain=false, gPushT=0, gRoWarned=false;
-function loadG(){ try{ const s=JSON.parse(localStorage.getItem(GKEY)||"null"); if(s&&typeof s==="object") gst={...gst,...s}; }catch(e){} if(!gst.shadow||typeof gst.shadow!=="object") gst.shadow={}; if(!Array.isArray(gst.skip)) gst.skip=[]; }
+let gst={cid:"",on:false,email:"",tok:"",exp:0,shadow:{},skip:[],last:0,silentFail:0,silentAt:0,nonce:"",mode:"",err:"",sync:{},fullAt:0,win:null};
+let gBusy=false, gAgain=false, gPushT=0, gRoWarned=false, editGen=0;
+function loadG(){ try{ const s=JSON.parse(localStorage.getItem(GKEY)||"null"); if(s&&typeof s==="object") gst={...gst,...s}; }catch(e){} if(!gst.shadow||typeof gst.shadow!=="object") gst.shadow={}; if(!Array.isArray(gst.skip)) gst.skip=[]; if(!gst.sync||typeof gst.sync!=="object") gst.sync={}; }
 function saveG(){ try{ localStorage.setItem(GKEY,JSON.stringify(gst)); }catch(e){} }
 const gCid=()=>gst.cid||GOOGLE_CLIENT_ID;
 const gTokOk=()=>!!gst.tok&&gst.exp>Date.now()+60e3;
@@ -2795,34 +2848,79 @@ async function gPush(){
   return {held:dels.length>GMAXDEL, failed:failed.length};
 }
 async function gListAll(path){
-  const out=[]; let tok="";
+  const out=[]; let tok="", sync="";
   for(let i=0;i<20;i++){
     const j=await gFetch("GET",path+(tok?`&pageToken=${enc(tok)}`:""));
-    out.push(...((j&&j.items)||[])); tok=j&&j.nextPageToken; if(!tok) break;
+    out.push(...((j&&j.items)||[])); tok=j&&j.nextPageToken; if(!tok){ sync=(j&&j.nextSyncToken)||""; break; }
   }
-  return out;
+  out.sync=sync; return out;
 }
-async function gPull(){
+// A reload from Google happens in two steps. gFetchAll only reads, so nothing here changes while it waits on the network.
+// gApply then swaps the result in at once, and gPull skips that step if an edit happened meanwhile, so the edit is never lost.
+// After one full load, each calendar keeps Google's sync token and later reloads ask only for what changed since.
+const gEvFields="fields=items(id,status,summary,location,description,start,end,recurringEventId),nextPageToken,nextSyncToken";
+async function gFetchAll(full){
   const list=await gListAll("/users/me/calendarList?maxResults=250&fields=items(id,summary,summaryOverride,backgroundColor,accessRole,primary,selected,hidden),nextPageToken");
-  const now=Date.now(), tMin=new Date(now-GBACK*DAY).toISOString(), tMax=new Date(now+GAHEAD*DAY).toISOString();
-  const shadow={}, keep=new Set(); let first=!gCals().length;
+  const now=Date.now(), win=full||!gst.win?[now-GBACK*DAY,now+GAHEAD*DAY]:gst.win, got=[];
   for(const it of list){
-    if(it.primary&&!gst.email) gst.email=it.id;
     if(gst.skip.includes(it.id)||it.hidden&&!it.primary) continue;
-    const evs=await gListAll(`/calendars/${enc(it.id)}/events?singleEvents=true&maxResults=2500&timeMin=${enc(tMin)}&timeMax=${enc(tMax)}&fields=items(id,status,summary,location,description,start,end,recurringEventId),nextPageToken`);
-    const masters=[];
-    for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); } }
+    const base=`/calendars/${enc(it.id)}/events?singleEvents=true&maxResults=2500&${gEvFields}`;
+    const tok=!full&&gst.sync[it.id]&&cals.some(c=>c.gid===it.id)?gst.sync[it.id]:"";
+    let evs=null, delta=false;
+    if(tok){
+      try{ evs=await gListAll(base+`&syncToken=${enc(tok)}`); delta=true; }
+      catch(e){ if(e.status!==410) throw e; }        // token expired: load this calendar in full
+    }
+    if(!evs) evs=await gListAll(base+`&timeMin=${enc(new Date(win[0]).toISOString())}&timeMax=${enc(new Date(win[1]).toISOString())}`);
+    got.push({it,evs,delta});
+  }
+  return {got,win,full:got.every(g=>!g.delta)};
+}
+function gApply(f){
+  const shadow={...gst.shadow}, sync={}, keep=new Set(), [wA,wB]=f.win; let first=!gCals().length;
+  const inWin=M=>{ const s=toMs(M.w,M.z), e=s+(M.a?Math.max(1,M.dur)*DAY:M.dur); return e>wA&&s<wB; };
+  for(const {it,evs,delta} of f.got){
+    if(it.primary&&!gst.email) gst.email=it.id;
     const name=it.summaryOverride||it.summary||"Google calendar", ro=!["owner","writer"].includes(it.accessRole);
     let c=cals.find(x=>x.gid===it.id)
       || cals.find(x=>!x.gid&&!x.sample&&x.source==="Google"&&x.name===name);   // adopt a copy imported from Google's .zip
-    if(c){ const pins=new Set(c.masters.filter(m=>m.pin).map(m=>m.g||m.t+"|"+m.w.join())); for(const M of masters) if(pins.has(M.g)||pins.has(M.t+"|"+M.w.join())) M.pin=true; c.masters=masters; c.name=name; }
+    const pinOf=m=>m.g||m.t+"|"+m.w.join();
+    let masters;
+    if(delta&&c){                                       // only what changed: swap those events, drop the deleted ones
+      masters=c.masters.slice();
+      for(const e of evs){
+        const gone=masters.filter(m=>m.g===e.id||e.status==="cancelled"&&m.rg===e.id);
+        if(gone.length){ masters=masters.filter(m=>!gone.includes(m)); for(const m of gone) delete shadow[sk(it.id,m.g)]; }
+        const M=gToMaster(e);
+        if(M&&inWin(M)){ if(gone.some(m=>m.pin)) M.pin=true; masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); }
+      }
+    } else {
+      masters=[];
+      for(const k of Object.keys(shadow)) if(k.startsWith(it.id+"\n")) delete shadow[k];
+      for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); } }
+      if(c){ const pins=new Set(c.masters.filter(m=>m.pin).map(pinOf)); for(const M of masters) if(pins.has(M.g)||pins.has(M.t+"|"+M.w.join())) M.pin=true; }
+    }
+    if(c){ c.masters=masters; c.name=name; }
     else { c=makeCal(name,"Google",masters); c.on=it.primary||it.selected!==false; const col=hexHsl(it.backgroundColor); if(col) c.color=col; }
     c.gid=it.id; c.ro=ro; c.source="Google"; keep.add(it.id);
+    if(evs.sync) sync[it.id]=evs.sync;
     colorCss(c); expandCal(c);
     if(it.primary&&(first||!cals.some(x=>x.id===ui.lastCal&&x.gid&&!x.ro))) ui.lastCal=c.id;   // new events go to Google
   }
   cals=cals.filter(c=>!c.gid||keep.has(c.gid));       // calendars deleted or hidden in Google
-  gst.shadow=shadow; gst.last=Date.now(); gst.err=""; gRuleCache.clear(); saveG();
+  for(const k of Object.keys(shadow)) if(!keep.has(k.split("\n")[0])) delete shadow[k];
+  gst.shadow=shadow; gst.sync=sync; gst.win=f.win; if(f.full) gst.fullAt=Date.now();
+  gst.last=Date.now(); gst.err=""; gRuleCache.clear(); if(f.full) gFar.clear(); saveG();
+}
+const gUiBusy=()=>!pop.hidden||!!gesture||!!drag||askOpen();
+// Full reload now and then, so the dates loaded move along with today and nothing drifts.
+const gWantFull=()=>!gst.fullAt||!gst.win||Date.now()-gst.fullAt>6*36e5||todayDn()!==locOf(gst.fullAt).dn;
+// Returns false when it threw the reload away because something changed here while it was loading.
+async function gPull(o){
+  o=o||{};
+  const gen=editGen, f=await gFetchAll(!!o.full||gWantFull());
+  if(editGen!==gen||gUiBusy()) return false;
+  gApply(f); return true;
 }
 function gPending(){ try{ return gPlan().plan.length; }catch(e){ return 0; } }
 function gShowPill(){
@@ -2836,12 +2934,15 @@ async function gSync(why){
   if(gBusy){ gAgain=true; return; }
   if(!gTokOk()){ gShowPill(); return; }
   if(navigator.onLine===false) return;
-  gBusy=true;
+  gBusy=true; clearTimeout(gRetryT);
   try{
     const r=await gPush();
     const busyUi=!pop.hidden||!!gesture||!!drag||askOpen(), fresh=!r.held&&!r.failed&&gPending();
     if(fresh) gAgain=true;                                  // edited while sending: send that first, then reload
-    else if(!busyUi||why==="connect"){ const hadSamples=dropSamples(); await gPull(); if(hadSamples) toast("Google connected · examples removed"); }
+    else if(!busyUi||why==="connect"){
+      if(await gPull({full:r.held||r.failed||why==="connect"})){ if(dropSamples()) toast("Google connected · examples removed"); }
+      else { clearTimeout(gRetryT); gRetryT=setTimeout(()=>gSync("again"),5000); }   // set aside: try again once things settle
+    }
     changedQuiet();
   }catch(e){
     if(e.auth){ gShowPill(); }
@@ -2851,10 +2952,10 @@ async function gSync(why){
     if(gAgain){ gAgain=false; setTimeout(()=>gSync("again"),300); }
   }
 }
-let gQuiet=false;
+let gQuiet=false, gRetryT=0;
 function changedQuiet(){ gQuiet=true; try{ changed(); } finally{ gQuiet=false; } }
 // Called after every change in Glide; sends edits to Google a moment later.
-function gChanged(){ if(gQuiet||!gst.on) return; clearTimeout(gPushT); gPushT=setTimeout(()=>gSync("edit"),1200); gShowPill(); }
+function gChanged(){ if(gQuiet) return; editGen++; if(!gst.on) return; clearTimeout(gPushT); gPushT=setTimeout(()=>gSync("edit"),1200); gShowPill(); }
 function gSignIn(silent){
   const cid=gCid(); if(!cid){ toast("Paste the Client ID from Google Cloud first."); return; }
   gst.nonce=Math.random().toString(36).slice(2)+Date.now().toString(36); gst.mode=silent?"silent":"tap";
@@ -2891,7 +2992,7 @@ function gDisconnect(){
   const tok=gst.tok;
   if(tok) fetch("https://oauth2.googleapis.com/revoke?token="+enc(tok),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"}}).catch(()=>{});
   for(const c of gCals()){ delete c.gid; delete c.ro; for(const M of c.masters) delete M.g; }
-  gst={...gst,on:false,tok:"",exp:0,shadow:{},skip:[],last:0,err:""}; saveG();
+  gst={...gst,on:false,tok:"",exp:0,shadow:{},skip:[],last:0,err:"",sync:{},fullAt:0,win:null}; saveG();
   changed(); gRender(); gShowPill();
   toast("Disconnected from Google. The calendars stay here as copies; remove them in the list if you like.");
 }
@@ -2899,6 +3000,7 @@ function gForget(c){
   if(!c.gid) return;
   if(!gst.skip.includes(c.gid)) gst.skip.push(c.gid);
   for(const k of Object.keys(gst.shadow)) if(k.startsWith(c.gid+"\n")) delete gst.shadow[k];
+  delete gst.sync[c.gid];
   saveG();
 }
 function gRender(){

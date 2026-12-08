@@ -45,7 +45,8 @@ One-time setup in Google Cloud (on a computer, signed in to that Google account)
 Things to know:
 
 - Glide asks for two permissions: view and edit events, and see your list of calendars. It can't share or delete calendars.
-- It loads 3 months back and about a year ahead and refreshes every 2 minutes while open.
+- It loads 3 months back and about a year ahead and refreshes every 2 minutes while open. After the first load it only asks Google for what changed, with a full reload a few times a day.
+- Search covers titles, places and notes. It also asks Google for matches outside the loaded dates and shows those view only.
 - Location, notes and repeating events are saved to Google too. When you change or delete one date of a repeating event, Glide asks whether you mean that date or the whole series; whole-series changes go straight to Google.
 - Notes edited in Glide are saved as plain text, so formatting added in Google (bold, styled links) becomes plain words and web addresses.
 - Google sign-ins in the browser last about an hour. Glide renews it with a quick trip to Google when you open it; if that needs you, a **Reconnect Google** button appears. Edits made meanwhile wait in the browser.
