@@ -193,6 +193,11 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 .cdc .tx b i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
 .cdc .tx span{font-size:11px;color:var(--muted)}
 .lrow .pill{flex:none;padding:7px 12px}
+.lrow .pill.armed{background:#d9463b;color:#fff}
+.gstate{flex:1;min-width:0;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gstate:empty{display:none}
+#gPill{position:absolute;z-index:30;left:50%;top:12px;transform:translateX(-50%);border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;background:var(--ink);color:var(--plot);box-shadow:0 6px 20px rgba(0,0,0,.18);white-space:nowrap}
+#gPill[hidden]{display:none}
 .sunin{flex:1;min-width:0;border:0;border-radius:999px;background:var(--band);padding:7px 12px;font:inherit;font-size:13px;color:var(--ink)}
 .pad svg{width:16px;height:16px;display:block;margin:auto}
 body.glass #find,body.glass .cdc{background:var(--g-chrome);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--g-edge)}
@@ -223,6 +228,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
       <button id="findPrev" aria-label="Previous match">‹</button><button id="findNext" aria-label="Next match">›</button><button id="findClose" aria-label="Close search">✕</button>
     </div>
     <div id="board" aria-label="Countdowns"></div>
+    <button id="gPill" hidden></button>
     <div class="hint" id="hint"></div>
     <div class="pad">
       <div class="grp"><i>DAYS</i><button data-z="x-" aria-label="Fewer pixels per day">−</button><button data-z="x+" aria-label="More pixels per day">+</button></div>
@@ -255,6 +261,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
     <div class="lrow"><span>Sun</span><input class="sunin" id="sunIn" list="cities" placeholder="City, or latitude, longitude" aria-label="City for sunrise and sunset" autocomplete="off"><datalist id="cities"></datalist></div>
     <div class="lrow"><span>Line</span><div class="opt"><button data-marks="off" title="No sunrise or sunset line">Off</button><button data-marks="hover" title="Line and time fade in near the pointer">Near pointer</button><button data-marks="on" title="Line and time always shown">Always</button></div></div>
     <div class="lrow"><span>Sound</span><div class="opt"><button data-sound="on">On</button><button data-sound="off">Off</button></div></div>
+    <div class="lrow"><span>Google</span><input class="sunin" id="gIdIn" placeholder="Client ID from Google Cloud" aria-label="Google Client ID" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="gstate" id="gState"></span><button class="pill" id="gBtn">Connect</button></div>
     <div class="lrow"><span>Link</span><input class="sunin" id="linkIn" type="url" placeholder="Paste a calendar link to keep in sync" aria-label="Calendar link to keep in sync" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pill" id="linkAdd">Add</button></div>
     <div class="lrow"><span>Relay</span><input class="sunin" id="relayIn" type="url" placeholder="Only if a link says it needs one" aria-label="Relay address for calendar links" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   </div>
@@ -268,6 +275,18 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>On a computer, open Google Calendar → gear icon → <b>Settings</b> → <b>Import &amp; export</b> → <b>Export</b>.</li>
         <li>You get one .zip with an .ics per calendar you own. Import the .zip as-is.</li>
         <li>Calendars shared with you aren't in that zip: open the calendar's settings → <b>Integrate calendar</b> → paste the <b>Secret address in iCal format</b> into a browser tab to download its .ics.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Make Glide your main calendar (Google)</summary>
+      <ol>
+        <li>Connect the Google account your iPhone's Calendar uses. Glide then shows those calendars and saves your changes to Google.</li>
+        <li>New events, moves, resizes, renames and deletes go to Google within a few seconds, so they show up in the Calendar app on your iPhone and Mac, and Siri can see them.</li>
+        <li>Changes made elsewhere show up here within about 2 minutes while Glide is open, and whenever you open it.</li>
+        <li>New events go to the calendar you last picked in an event's calendar menu.</li>
+        <li>Moving one event of a repeating series changes just that one. Location and notes are shown here but edited in Google.</li>
+        <li>Glide loads 3 months back and about a year ahead.</li>
+        <li>Google's sign-in lasts about an hour. Glide renews it when you open the app; if it can't, tap <b>Reconnect Google</b>. Edits made meanwhile wait here and go out after you reconnect.</li>
       </ol>
     </details>
     <details>
@@ -291,7 +310,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li><kbd>⌘Z</kbd> undoes. With a mouse, hold <kbd>Space</kbd> and drag to pan.</li>
         <li>Hold <kbd>F</kbd> for the lens. Press <kbd>/</kbd> to search.</li>
         <li>The Line setting controls the sunrise and sunset line: off, fading in near the pointer, or always shown.</li>
-        <li>Edits are saved in this browser only. Re-importing a calendar replaces changes made to that calendar's events here.</li>
+        <li>Edits to Google calendars go to Google. Other edits are saved in this browser only, and re-importing a calendar replaces changes made to its events here.</li>
       </ul>
     </details>
     <details>
@@ -307,7 +326,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li><kbd>⌥</kbd>-click a switch to show only that calendar.</li>
       </ul>
     </details>
-    <p style="margin:8px 0 0">Calendars and links are saved in this browser only. Re-import a file to refresh it; linked calendars refresh by themselves.</p>
+    <p style="margin:8px 0 0">Calendars and links are saved in this browser only. Re-import a file to refresh it; linked and Google calendars refresh by themselves.</p>
   </div>
 </aside>
 <div id="pop" hidden></div>
@@ -611,7 +630,7 @@ function load(){
 let saveWarned=false;
 function save(){
   try{
-    localStorage.setItem(STORE, JSON.stringify({cals:cals.map(c=>({id:c.id,name:c.name,source:c.source,color:c.color,emoji:c.emoji,on:c.on,sample:c.sample,masters:c.masters})), view:{x0:v.x0,xs:v.xs,y0:v.y0,ys:v.ys}, ui}));
+    localStorage.setItem(STORE, JSON.stringify({cals:cals.map(c=>({id:c.id,name:c.name,source:c.source,color:c.color,emoji:c.emoji,on:c.on,sample:c.sample,masters:c.masters,gid:c.gid,ro:c.ro})), view:{x0:v.x0,xs:v.xs,y0:v.y0,ys:v.ys}, ui}));
   }catch(e){
     if(!saveWarned){ toast("This browser won't save that much data. Your calendars will clear on reload."); saveWarned=true; }
   }
@@ -1384,12 +1403,12 @@ function edgeOf(he,x,y,tol){   // which part of a bubble the pointer is on
 // zoomed in, a new event stays inside one day; zoomed out or in the all-day strip, it spans whole days
 const createKind=y=>(y<plotTop()||v.xs<40)?"create-d":"create-t";
 function previewCal(){
-  const c=cals.find(x=>x.id===ui.lastCal&&!x.sample)||cals.find(x=>x.source==="Local");
+  const c=cals.find(x=>x.id===ui.lastCal&&!x.sample&&!x.ro)||cals.find(x=>x.source==="Local");
   if(c) return c;
   const tmp={color:nextColor(null)}; colorCss(tmp); return tmp;
 }
 function targetCal(){
-  let c=cals.find(x=>x.id===ui.lastCal&&!x.sample)||cals.find(x=>x.source==="Local");
+  let c=cals.find(x=>x.id===ui.lastCal&&!x.sample&&!x.ro)||cals.find(x=>x.source==="Local");
   if(!c){ c={id:"local"+Math.random().toString(36).slice(2,7), name:"My events", source:"Local", on:true, sample:false, masters:[], emoji:"⭐"}; c.color=nextColor(c); cals.push(c); colorCss(c); expandCal(c); }
   if(!c.on) setOn(c,true);
   return c;
@@ -1583,7 +1602,7 @@ function openPop(o,he,r,opts){
   ttl.onchange=()=>retitle(o,ttl.value);
   ttl.onkeydown=e=>{ if(e.key==="Enter") ttl.blur(); else if(e.key==="Escape"){ ttl.value=o.M.t; closePop(); } };
   pop.append(cal,ttl,mk("div","when",fmtWhen(o)));
-  if(o.M.r) pop.append(mk("div","where","Repeats · moving or deleting changes only this one"));
+  if(o.M.r||o.M.ri) pop.append(mk("div","where","Repeats · moving or deleting changes only this one"));
   if(o.M.l) pop.append(mk("div","where",o.M.l));
   if(o.M.n) pop.append(mk("div","notes",o.M.n));
   const acts=mk("div","acts"), pinTxt=()=>o.M.pin?"Pinned to countdown":"Pin to countdown";
@@ -1804,7 +1823,7 @@ document.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{ setUi("shap
 const nextShape=()=>{ setUi("shape",SHAPES[(SHAPES.indexOf(ui.shape)+1)%SHAPES.length]); sfx.snap(); };
 $("#shapeBtn").onclick=nextShape;
 
-function changed(){ rebuild(); renderList(); save(); runSearch(true); renderBoard(); }
+function changed(){ rebuild(); renderList(); save(); runSearch(true); renderBoard(); gChanged(); }
 
 const GROUPS=[["Local","Created here"],["Google","Google"],["Apple","Apple"],["Other","Other files"],["Examples","Examples"]];
 function renderList(){
@@ -1835,7 +1854,7 @@ function renderList(){
       let armT=0;
       rm.onclick=()=>{
         if(!rm.classList.contains("armed")){ rm.classList.add("armed"); rm.textContent="Remove"; clearTimeout(armT); armT=setTimeout(()=>{ rm.classList.remove("armed"); rm.textContent="✕"; },3000); return; }
-        cals=cals.filter(x=>x!==c); unlink(c); changed(); toast(`Removed ${c.name}`);
+        cals=cals.filter(x=>x!==c); unlink(c); gForget(c); changed(); toast(c.gid?`Removed ${c.name} from Glide. It stays in Google.`:`Removed ${c.name}`);
       };
       const sw=document.createElement("label"); sw.className="sw";
       const inp=document.createElement("input"); inp.type="checkbox"; inp.id="sw-"+c.id; inp.checked=c.on; inp.setAttribute("aria-label",`Show ${c.name}`);
@@ -1930,6 +1949,7 @@ function ago(t){
 }
 function countText(c){
   const base=`${c.count.toLocaleString()} events`, l=linkOf(c);
+  if(c.gid) return base+(c.ro?" · view only":"")+(gst.err?" · sync problem":gst.last?` · synced ${ago(gst.last)}`:"");
   if(!l) return base;
   return base+(l.err?" · sync problem":l.last?` · synced ${ago(l.last)}`:" · linked");
 }
@@ -2033,6 +2053,273 @@ function startLinks(){
   setInterval(()=>{ if(document.visibilityState==="visible") syncAll(false); },SYNC_EVERY);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-lastSyncAt>5*60e3) syncAll(false); });
   addEventListener("online",()=>syncAll(false));
+}
+
+/* ---------- Google Calendar (two-way) ---------- */
+// Glide signs in with Google's browser sign-in and talks to the Calendar API directly from this page.
+// The sign-in token and sync bookkeeping live only in this browser's storage.
+const GOOGLE_CLIENT_ID="";   // filled in once the Google Cloud client exists; the drawer field can override it
+const GKEY="glide-cal-google", GAPI="https://www.googleapis.com/calendar/v3";
+const GSCOPE="https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+const GPULL_EVERY=2*60e3, GBACK=90, GAHEAD=400, GMAXDEL=15;
+let gst={cid:"",on:false,email:"",tok:"",exp:0,shadow:{},skip:[],last:0,silentFail:0,silentAt:0,nonce:"",mode:"",err:""};
+let gBusy=false, gAgain=false, gPushT=0, gRoWarned=false;
+function loadG(){ try{ const s=JSON.parse(localStorage.getItem(GKEY)||"null"); if(s&&typeof s==="object") gst={...gst,...s}; }catch(e){} if(!gst.shadow||typeof gst.shadow!=="object") gst.shadow={}; if(!Array.isArray(gst.skip)) gst.skip=[]; }
+function saveG(){ try{ localStorage.setItem(GKEY,JSON.stringify(gst)); }catch(e){} }
+const gCid=()=>gst.cid||GOOGLE_CLIENT_ID;
+const gTokOk=()=>!!gst.tok&&gst.exp>Date.now()+60e3;
+const gRedirect=()=>new URL("./",location.href).href;
+const gCals=()=>cals.filter(c=>c.gid&&!c.sample);
+const pad2=n=>String(n).padStart(2,"0");
+const ymd=dn=>{ const f=fromDn(dn); return `${f.y}-${pad2(f.m+1)}-${pad2(f.d)}`; };
+const dnYmd=s=>{ const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m?dnOf(+m[1],+m[2]-1,+m[3]):null; };
+function hexHsl(hex){
+  const m=String(hex||"").match(/^#?([0-9a-f]{6})$/i); if(!m) return null;
+  const n=parseInt(m[1],16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2;
+  let h=0, s=0;
+  if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; }
+  return [Math.round(h),Math.round(s*100),Math.round(l*100)];
+}
+function plainText(s){ return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[ \t]+/g," ").trim().slice(0,600); }
+function gToMaster(e){
+  if(!e||e.status==="cancelled"||!e.start||!e.end) return null;
+  let M;
+  if(e.start.date){
+    const a=dnYmd(e.start.date), b=dnYmd(e.end.date); if(a==null) return null; const f=fromDn(a);
+    M={t:e.summary||"(No title)", a:true, w:[f.y,f.m,f.d,0,0,0], z:"L", dur:Math.max(1,(b==null?a+1:b)-a)};
+  } else {
+    const s=Date.parse(e.start.dateTime), en=Date.parse(e.end.dateTime); if(!isFinite(s)) return null; const d=new Date(s);
+    M={t:e.summary||"(No title)", a:false, w:[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()], z:"U", dur:Math.max(0,(isFinite(en)?en:s)-s)};
+  }
+  if(e.location) M.l=String(e.location).slice(0,300);
+  const n=plainText(e.description); if(n) M.n=n;
+  M.g=e.id; if(e.recurringEventId) M.ri=1;
+  return M;
+}
+// What Glide can change about an event: its title and its time. Two events with the same key need no update.
+function gKey(M){ return M.a ? `a${dnOf(M.w[0],M.w[1],M.w[2])}/${M.dur}/${M.t}` : `t${toMs(M.w,M.z)}/${M.dur}/${M.t}`; }
+function gBody(M){
+  if(M.a){ const a=dnOf(M.w[0],M.w[1],M.w[2]); return {summary:M.t, start:{date:ymd(a)}, end:{date:ymd(a+Math.max(1,M.dur))}}; }
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone, s=toMs(M.w,M.z);
+  return {summary:M.t, start:{dateTime:new Date(s).toISOString(),timeZone:tz}, end:{dateTime:new Date(s+Math.max(0,M.dur)).toISOString(),timeZone:tz}};
+}
+const sk=(cal,id)=>cal+"\n"+id;
+// Compare what's in Glide with what Google had at the last sync, and list the changes to send.
+function gPlan(){
+  const plan=[], seen=new Set(), ro=[];
+  for(const c of gCals()){
+    for(const M of c.masters){
+      const here=sk(c.gid,M.g||"");
+      if(!M.g){ if(c.ro) ro.push(c); else plan.push({op:"insert",c,M}); continue; }
+      seen.add(here);
+      const sh=gst.shadow[here];
+      if(sh){ if(sh.k!==gKey(M)){ if(c.ro) ro.push(c); else plan.push({op:"patch",c,M,from:c.gid}); } continue; }
+      if(c.ro){ ro.push(c); continue; }
+      const fromKey=Object.keys(gst.shadow).find(k=>k.endsWith("\n"+M.g)&&!gCals().some(x=>x.gid===k.split("\n")[0]&&x.masters.some(y=>y.g===M.g)));
+      if(fromKey){ seen.add(fromKey); plan.push({op:"move",c,M,from:fromKey.split("\n")[0]}); }
+      else plan.push({op:"restore",c,M});
+    }
+  }
+  const live=new Set(gCals().map(c=>c.gid));
+  for(const k of Object.keys(gst.shadow)){
+    if(seen.has(k)) continue;
+    const [cal,id]=k.split("\n");
+    if(!live.has(cal)) continue;                       // calendar was removed from Glide: leave Google alone
+    if(gCals().find(c=>c.gid===cal).ro) continue;
+    plan.push({op:"delete",cal,id,k});
+  }
+  return {plan,ro};
+}
+const gErr=(o)=>Object.assign(new Error(o.msg||"google"),o);
+async function gFetch(method,path,body){
+  if(!gTokOk()) throw gErr({auth:true});
+  let r;
+  try{ r=await fetch(GAPI+path,{method,cache:"no-store",headers:{"Authorization":"Bearer "+gst.tok,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined}); }
+  catch(e){ throw gErr({net:true}); }
+  if(r.status===401){ gst.tok=""; saveG(); throw gErr({auth:true}); }
+  if(r.status===404||r.status===410) throw gErr({gone:true,status:r.status});
+  if(!r.ok){ let why=""; try{ const j=await r.json(); why=(j.error&&j.error.message)||""; }catch(e){} throw gErr({status:r.status,why}); }
+  return r.status===204?null:r.json().catch(()=>null);
+}
+const enc=encodeURIComponent;
+async function gPush(){
+  const {plan,ro}=gPlan();
+  if(ro.length&&!gRoWarned){ gRoWarned=true; toast(`Google only lets you view ${ro[0].name}, so changes there are undone at the next sync.`); }
+  const dels=plan.filter(p=>p.op==="delete");
+  if(dels.length>GMAXDEL){ toast(`Glide held back deleting ${dels.length} Google events at once. They'll come back at the next sync.`); }
+  const failed=[];
+  for(const p of plan){
+    try{
+      if(p.op==="insert"){
+        const k=gKey(p.M), res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M));
+        p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k};
+      } else if(p.op==="patch"){
+        const k=gKey(p.M);
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
+        catch(e){ if(!e.gone) throw e; delete gst.shadow[sk(p.c.gid,p.M.g)]; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
+      } else if(p.op==="move"){
+        const k=gKey(p.M);
+        const res=await gFetch("POST",`/calendars/${enc(p.from)}/events/${enc(p.M.g)}/move?destination=${enc(p.c.gid)}`);
+        delete gst.shadow[sk(p.from,p.M.g)]; if(res&&res.id) p.M.g=res.id;
+        await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k};
+      } else if(p.op==="restore"){
+        const k=gKey(p.M);
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,{...gBody(p.M),status:"confirmed"}); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
+        catch(e){ if(!e.gone) throw e; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
+      } else if(p.op==="delete"){
+        if(dels.length>GMAXDEL) continue;
+        try{ await gFetch("DELETE",`/calendars/${enc(p.cal)}/events/${enc(p.id)}`); }catch(e){ if(!e.gone) throw e; }
+        delete gst.shadow[p.k];
+      }
+    }catch(e){
+      if(e.auth||e.net) throw e;                       // stop; everything not sent stays queued here
+      failed.push({p,e});
+    }
+  }
+  saveG();
+  if(failed.length){
+    const f=failed[0], what=f.p.M?`“${f.p.M.t}”`:"an event";
+    toast(`Google didn't accept the change to ${what}${f.e.why?`: ${f.e.why}`:""}. Glide reloaded it from Google.`);
+  }
+  return {held:dels.length>GMAXDEL, failed:failed.length};
+}
+async function gListAll(path){
+  const out=[]; let tok="";
+  for(let i=0;i<20;i++){
+    const j=await gFetch("GET",path+(tok?`&pageToken=${enc(tok)}`:""));
+    out.push(...((j&&j.items)||[])); tok=j&&j.nextPageToken; if(!tok) break;
+  }
+  return out;
+}
+async function gPull(){
+  const list=await gListAll("/users/me/calendarList?maxResults=250&fields=items(id,summary,summaryOverride,backgroundColor,accessRole,primary,selected,hidden),nextPageToken");
+  const now=Date.now(), tMin=new Date(now-GBACK*DAY).toISOString(), tMax=new Date(now+GAHEAD*DAY).toISOString();
+  const shadow={}, keep=new Set(); let first=!gCals().length;
+  for(const it of list){
+    if(it.primary&&!gst.email) gst.email=it.id;
+    if(gst.skip.includes(it.id)||it.hidden&&!it.primary) continue;
+    const evs=await gListAll(`/calendars/${enc(it.id)}/events?singleEvents=true&maxResults=2500&timeMin=${enc(tMin)}&timeMax=${enc(tMax)}&fields=items(id,status,summary,location,description,start,end,recurringEventId),nextPageToken`);
+    const masters=[];
+    for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]={k:gKey(M)}; } }
+    const name=it.summaryOverride||it.summary||"Google calendar", ro=!["owner","writer"].includes(it.accessRole);
+    let c=cals.find(x=>x.gid===it.id)
+      || cals.find(x=>!x.gid&&!x.sample&&x.source==="Google"&&x.name===name);   // adopt a copy imported from Google's .zip
+    if(c){ const pins=new Set(c.masters.filter(m=>m.pin).map(m=>m.g||m.t+"|"+m.w.join())); for(const M of masters) if(pins.has(M.g)||pins.has(M.t+"|"+M.w.join())) M.pin=true; c.masters=masters; c.name=name; }
+    else { c=makeCal(name,"Google",masters); c.on=it.primary||it.selected!==false; const col=hexHsl(it.backgroundColor); if(col) c.color=col; }
+    c.gid=it.id; c.ro=ro; c.source="Google"; keep.add(it.id);
+    colorCss(c); expandCal(c);
+    if(it.primary&&(first||!cals.some(x=>x.id===ui.lastCal&&x.gid&&!x.ro))) ui.lastCal=c.id;   // new events go to Google
+  }
+  cals=cals.filter(c=>!c.gid||keep.has(c.gid));       // calendars deleted or hidden in Google
+  gst.shadow=shadow; gst.last=Date.now(); gst.err=""; saveG();
+}
+function gPending(){ try{ return gPlan().plan.length; }catch(e){ return 0; } }
+function gShowPill(){
+  const b=$("#gPill"); if(!b) return;
+  const need=gst.on&&!gTokOk(), n=need?gPending():0;
+  b.hidden=!need;
+  if(need) b.textContent=n?`Reconnect Google · ${n} change${n===1?"":"s"} waiting`:"Reconnect Google";
+}
+async function gSync(why){
+  if(!gst.on) return;
+  if(gBusy){ gAgain=true; return; }
+  if(!gTokOk()){ gShowPill(); return; }
+  if(navigator.onLine===false) return;
+  gBusy=true;
+  try{
+    const r=await gPush();
+    const busyUi=!pop.hidden||!!gesture||!!drag, fresh=!r.held&&!r.failed&&gPending();
+    if(fresh) gAgain=true;                                  // edited while sending: send that first, then reload
+    else if(!busyUi||why==="connect"){ const hadSamples=dropSamples(); await gPull(); if(hadSamples) toast("Google connected · examples removed"); }
+    changedQuiet();
+  }catch(e){
+    if(e.auth){ gShowPill(); }
+    else if(!e.net){ gst.err=e.why||`error ${e.status||""}`.trim(); saveG(); if(why!=="poll") toast(`Google sync problem: ${gst.err}`); }
+  }finally{
+    gBusy=false; gShowPill(); refreshAges();
+    if(gAgain){ gAgain=false; setTimeout(()=>gSync("again"),300); }
+  }
+}
+let gQuiet=false;
+function changedQuiet(){ gQuiet=true; try{ changed(); } finally{ gQuiet=false; } }
+// Called after every change in Glide; sends edits to Google a moment later.
+function gChanged(){ if(gQuiet||!gst.on) return; clearTimeout(gPushT); gPushT=setTimeout(()=>gSync("edit"),1200); gShowPill(); }
+function gSignIn(silent){
+  const cid=gCid(); if(!cid){ toast("Paste the Client ID from Google Cloud first."); return; }
+  gst.nonce=Math.random().toString(36).slice(2)+Date.now().toString(36); gst.mode=silent?"silent":"tap";
+  if(silent) gst.silentAt=Date.now();
+  saveG(); save();
+  const q=new URLSearchParams({client_id:cid, redirect_uri:gRedirect(), response_type:"token", scope:GSCOPE, include_granted_scopes:"true", state:gst.nonce});
+  if(gst.email) q.set("login_hint",gst.email);
+  if(silent) q.set("prompt","none");
+  location.assign("https://accounts.google.com/o/oauth2/v2/auth?"+q);
+}
+function gHandleReturn(){
+  const h=location.hash; if(!/(access_token|error)=/.test(h)) return false;
+  const p=new URLSearchParams(h.slice(1));
+  history.replaceState(null,"",location.pathname+location.search);
+  if(!p.get("state")||p.get("state")!==gst.nonce){ return true; }
+  const mode=gst.mode; gst.nonce=""; gst.mode="";
+  if(p.get("access_token")){
+    const granted=(p.get("scope")||"").split(" ");
+    gst.tok=p.get("access_token"); gst.exp=Date.now()+(+p.get("expires_in")||3600)*1000; gst.silentFail=0;
+    const first=!gst.on; gst.on=true; saveG();
+    if(!granted.includes("https://www.googleapis.com/auth/calendar.events")) toast("Google didn't give Glide permission to change events. Tap Connect and allow it.");
+    else if(first) toast("Google connected. Loading your calendars…");
+    return "ok";
+  }
+  if(mode==="silent"){ gst.silentFail=Date.now(); saveG(); return "silent-failed"; }
+  const err=p.get("error");
+  toast(err==="access_denied"?"Google sign-in was cancelled.":`Google sign-in didn't work (${err}). Check the Client ID and the addresses in Google Cloud.`);
+  saveG(); return "failed";
+}
+function gMaySilent(){
+  return gst.on&&!gTokOk()&&gCid()&&navigator.onLine!==false&&Date.now()-gst.silentAt>2*60e3&&Date.now()-gst.silentFail>60*60e3;
+}
+function gDisconnect(){
+  const tok=gst.tok;
+  if(tok) fetch("https://oauth2.googleapis.com/revoke?token="+enc(tok),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"}}).catch(()=>{});
+  for(const c of gCals()){ delete c.gid; delete c.ro; for(const M of c.masters) delete M.g; }
+  gst={...gst,on:false,tok:"",exp:0,shadow:{},skip:[],last:0,err:""}; saveG();
+  changed(); gRender(); gShowPill();
+  toast("Disconnected from Google. The calendars stay here as copies; remove them in the list if you like.");
+}
+function gForget(c){
+  if(!c.gid) return;
+  if(!gst.skip.includes(c.gid)) gst.skip.push(c.gid);
+  for(const k of Object.keys(gst.shadow)) if(k.startsWith(c.gid+"\n")) delete gst.shadow[k];
+  saveG();
+}
+function gRender(){
+  const inp=$("#gIdIn"), b=$("#gBtn"); if(!inp||!b) return;
+  inp.value=gst.cid||GOOGLE_CLIENT_ID; inp.hidden=gst.on; b.textContent=gst.on?"Disconnect":"Connect";
+  $("#gState").textContent=gst.on?(gst.email?`Connected as ${gst.email}`:"Connected"):"";
+}
+function startGoogle(){
+  loadG();
+  const back=gHandleReturn();
+  gRender();
+  $("#gIdIn").addEventListener("change",e=>{ const v=e.target.value.trim(); if(v&&!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(v)){ toast("That doesn't look like a Client ID. It ends in apps.googleusercontent.com"); return; } gst.cid=v; saveG(); });
+  let armT=0;
+  $("#gBtn").onclick=()=>{
+    const b=$("#gBtn");
+    if(!gst.on){ const v=$("#gIdIn").value.trim(); if(v){ gst.cid=v; saveG(); } gSignIn(false); return; }
+    if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent="Confirm"; clearTimeout(armT); armT=setTimeout(()=>{ b.classList.remove("armed"); b.textContent="Disconnect"; },3000); return; }
+    b.classList.remove("armed"); gDisconnect();
+  };
+  $("#gPill").onclick=()=>gSignIn(false);
+  if(back==="ok") setTimeout(()=>gSync("connect"),300);
+  else if(gst.on&&gTokOk()) setTimeout(()=>gSync("open"),700);
+  else if(back!=="silent-failed"&&gMaySilent()){ gSignIn(true); return; }
+  gShowPill();
+  setInterval(()=>{ if(document.visibilityState==="visible") gSync("poll"); else gShowPill(); },GPULL_EVERY);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible"||!gst.on) return;
+    if(gTokOk()) gSync("poll");
+    else if(gMaySilent()&&pop.hidden&&!gesture&&!drag) gSignIn(true);
+    else gShowPill();
+  });
+  addEventListener("online",()=>gSync("poll"));
 }
 
 const drop=$("#drop"); let dragDepth=0;
@@ -2161,6 +2448,7 @@ new MutationObserver(readTheme).observe(document.documentElement,{attributes:tru
 if(document.fonts) document.fonts.ready.then(kick);
 setInterval(()=>{ renderBoard(); refreshAges(); kick(); },60000);
 startLinks();
+startGoogle();
 })();
 if("serviceWorker" in navigator) addEventListener("load",()=>{ navigator.serviceWorker.register("./sw.js").catch(()=>{}); });
 if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});

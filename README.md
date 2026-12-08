@@ -1,7 +1,7 @@
 # Glide Calendar
 
-A self-contained web app. Everything it needs is in this folder. It only contacts other sites for calendar links you add.
-Calendars you import or link are stored in the browser on each device and are never uploaded.
+A self-contained web app. Everything it needs is in this folder. It only contacts other sites for calendar links you add and, if you connect it, your Google Calendar.
+Calendars you import or link are stored in the browser on each device and are never uploaded. Connected Google calendars are read from and saved to your Google account.
 
 ## Put it on GitHub Pages
 
@@ -22,6 +22,27 @@ Open the installed app once while online. After that it also opens offline.
 - The installed app has its own storage, separate from Safari and separate on each device. Import your calendars inside the installed app, on the Mac and on the iPhone.
 - Data belongs to the address. If you later move the app to a different address (for example from GitHub Pages to a Raspberry Pi), import again there.
 - To update: upload the new files over the old ones. The app picks up a new version the second time you open it after the upload.
+
+## Make Glide your main calendar (Google)
+
+Connect a Google account and Glide reads and writes its calendars directly, so every event you add, move, resize, rename or delete in Glide lands in Google within seconds. Any phone or Mac that shows that Google account in its Calendar app, and Siri, then sees it.
+
+One-time setup in Google Cloud (on a computer, signed in to that Google account):
+
+1. At console.cloud.google.com, create a project.
+2. Enable the **Google Calendar API**.
+3. **Google Auth platform → Branding → Get started**: app name, your email, audience **External**, agree to Google's policy, **Create**. Then **Audience → Test users → Add users** and add your own address.
+4. **Clients → Create client → Web application**. Under **Authorized JavaScript origins** add `https://YOUR-USERNAME.github.io`. Under **Authorized redirect URIs** add the app's exact address with the trailing slash, e.g. `https://YOUR-USERNAME.github.io/glide-calendar/`.
+5. Copy the Client ID. Paste it into **Google** in Glide's drawer and tap **Connect**, or put it in `GOOGLE_CLIENT_ID` in index.html so every device has it.
+
+Things to know:
+
+- Glide asks for two permissions: view and edit events, and see your list of calendars. It can't share or delete calendars.
+- It loads 3 months back and about a year ahead, refreshes every 2 minutes while open, and treats each date of a repeating event on its own.
+- Google sign-ins in the browser last about an hour. Glide renews it with a quick trip to Google when you open it; if that needs you, a **Reconnect Google** button appears. Edits made meanwhile wait in the browser.
+- While the Google Cloud app is in Testing, Google asks you to approve it again about once a week.
+- Removing a Google calendar from Glide's list only hides it here. **Disconnect** keeps the events here as plain copies.
+- Glide uses Google's browser sign-in redirect (the "implicit" flow), which Google lists as legacy; the token stays in this browser only.
 
 ## Keep Apple calendars in sync
 
