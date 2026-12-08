@@ -17,11 +17,18 @@ Calendars you import or link are stored in the browser on each device and are ne
 
 Open the installed app once while online. After that it also opens offline.
 
+## Using it
+
+- **Add an event:** tap **+** (or press **N**) and type it the way you'd say it: "Dentist Thu 3pm at Main St", "Lunch with Sam Fri 12:30 @ Nopa", "Gym every weekday 7am", "Vacation 12/20 for 5 days". The line under the box shows what Glide understood before you add it. Without a time it's an all-day event; with a time and no day it's the next time that comes around.
+- **Location and notes:** tap an event, then **Add location or notes**. A location opens in Maps when tapped, and web links in notes open too.
+- **Repeating events:** tap an event and pick how often it repeats, and whether it stops on a date.
+- **Back to today:** after half an hour or more away, Glide opens on today and the current time.
+
 ## Things to know
 
 - The installed app has its own storage, separate from Safari and separate on each device. Import your calendars inside the installed app, on the Mac and on the iPhone.
 - Data belongs to the address. If you later move the app to a different address (for example from GitHub Pages to a Raspberry Pi), import again there.
-- To update: upload the new files over the old ones. The app picks up a new version the second time you open it after the upload.
+- To update: upload the new files over the old ones. The next time the app opens online it shows a **New version of Glide** button; tap it to switch.
 
 ## Make Glide your main calendar (Google)
 
@@ -38,7 +45,9 @@ One-time setup in Google Cloud (on a computer, signed in to that Google account)
 Things to know:
 
 - Glide asks for two permissions: view and edit events, and see your list of calendars. It can't share or delete calendars.
-- It loads 3 months back and about a year ahead, refreshes every 2 minutes while open, and treats each date of a repeating event on its own.
+- It loads 3 months back and about a year ahead and refreshes every 2 minutes while open.
+- Location, notes and repeating events are saved to Google too. When you change or delete one date of a repeating event, Glide asks whether you mean that date or the whole series; whole-series changes go straight to Google.
+- Notes edited in Glide are saved as plain text, so formatting added in Google (bold, styled links) becomes plain words and web addresses.
 - Google sign-ins in the browser last about an hour. Glide renews it with a quick trip to Google when you open it; if that needs you, a **Reconnect Google** button appears. Edits made meanwhile wait in the browser.
 - While the Google Cloud app is in Testing, Google asks you to approve it again about once a week.
 - Removing a Google calendar from Glide's list only hides it here. **Disconnect** keeps the events here as plain copies.

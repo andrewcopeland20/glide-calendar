@@ -77,7 +77,9 @@ body.glass .seg .today,body.glass .pill.primary{background:linear-gradient(180de
 .seg .today{background:var(--accent);color:var(--accent-ink)}
 .seg .today:hover{background:var(--accent);color:var(--accent-ink);filter:brightness(1.05)}
 .seg .s{display:none}
-@media (max-width:620px){ .seg .l{display:none} .seg .s{display:inline} .seg button{padding:7px 9px} .range b{font-size:16px} }
+@media (max-width:620px){ .seg .l{display:none} .seg .s{display:inline} .seg button{padding:7px 9px} .range b{font-size:16px} .bar{gap:7px} .bar .round{width:38px;height:38px} }
+#addBtn{background:var(--accent);color:var(--accent-ink)}
+body.glass #addBtn{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));border:0}
 
 /* stage */
 #stage{position:relative;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:var(--plot);box-shadow:var(--shadow)}
@@ -181,6 +183,32 @@ kbd{font-family:var(--f-ui);font-size:11px;background:var(--band);border:1px sol
 #pop .whenEd .btns .save:disabled{opacity:.45}
 @supports (-webkit-touch-callout:none){ #pop .whenEd input[type=date],#pop .whenEd input[type=time]{-webkit-appearance:none;appearance:none;min-height:34px;font-size:16px;text-align:left} }   /* 16px stops iPhone zooming in */
 #pop .notes{font-size:13px;color:var(--muted);margin-top:8px;max-height:140px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#pop .where a,#pop .notes a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+#pop .where a{overflow-wrap:anywhere}
+#pop .rep{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:13px;color:var(--muted)}
+#pop .rep select{font-size:13px;color:var(--ink);font-weight:600;max-width:none}
+#pop .rep input[type=date]{padding:3px 6px;border:0;border-radius:8px;background:var(--band);color:var(--ink);font:inherit;font-size:13px}
+#pop .detBtn{display:block;margin-top:6px;padding:0;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#pop .detEd{display:grid;gap:6px;margin-top:8px}
+#pop .detEd input,#pop .detEd textarea{width:100%;box-sizing:border-box;padding:6px 8px;border:0;border-radius:9px;background:var(--band);color:var(--ink);font:inherit;font-size:14px}
+#pop .detEd textarea{min-height:84px;resize:vertical;line-height:1.35}
+#pop .detEd input:focus,#pop .detEd textarea:focus,#pop .qa input:focus{outline:2px solid var(--accent);outline-offset:-2px}
+#pop .detEd .btns,#pop .qa .btns{display:flex;justify-content:flex-end;gap:8px}
+#pop .detEd .btns button,#pop .qa .btns button{border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;background:var(--band);color:var(--ink)}
+#pop .detEd .btns .save,#pop .qa .btns .save{background:var(--accent);color:var(--accent-ink)}
+#pop .qa .btns .save:disabled{opacity:.45}
+#pop .qa{display:grid;gap:8px}
+#pop .qa h4{margin:0;font-family:var(--f-display);font-weight:800;font-size:18px}
+#pop .qa input{width:100%;box-sizing:border-box;padding:8px 10px;border:0;border-radius:10px;background:var(--band);color:var(--ink);font:inherit;font-size:16px}
+#pop .qa .prev{font-size:13px;color:var(--muted);min-height:1.3em;font-variant-numeric:tabular-nums}
+#pop .qa .prev b{color:var(--ink)}
+#ask{position:fixed;z-index:45;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--chrome);color:var(--ink);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:14px 14px 12px;animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+#ask[hidden]{display:none}
+#ask p{margin:0 0 10px;font-size:14px;font-weight:600}
+#ask .btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#ask button{border:0;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;background:var(--band);color:var(--ink)}
+#ask button.main{background:var(--accent);color:var(--accent-ink)}
+#ask button.danger{background:#C4372A;color:#fff}
 #pop .x{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:0;background:var(--band);font-size:16px}
 
 #toast{position:fixed;z-index:40;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--plot);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;transition:.3s;pointer-events:none;max-width:calc(100vw - 40px);text-align:center}
@@ -238,6 +266,9 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
       <button data-span="year"><span class="l">Year</span><span class="s">Y</span></button>
       <button class="today" id="todayBtn">Today</button>
     </nav>
+    <button class="round" id="addBtn" aria-label="Add event" title="Add event (N)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
   </header>
   <main id="stage">
     <canvas id="cv" aria-label="Calendar canvas"></canvas>
@@ -304,7 +335,8 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>New events, moves, resizes, renames and deletes go to Google within a few seconds, so they show up in the Calendar app on your iPhone and Mac, and Siri can see them.</li>
         <li>Changes made elsewhere show up here within about 2 minutes while Glide is open, and whenever you open it.</li>
         <li>New events go to the calendar you last picked in an event's calendar menu.</li>
-        <li>Moving one event of a repeating series changes just that one. Location and notes are shown here but edited in Google.</li>
+        <li>Repeating events, location and notes go to Google too. When you change one date of a repeating event, Glide asks whether to change just that one or all of them.</li>
+        <li>Notes you edit in Glide are saved as plain text, so bold or links styled in Google become plain words and web addresses.</li>
         <li>Glide loads 3 months back and about a year ahead.</li>
         <li>Google's sign-in lasts about an hour. Glide renews it when you open the app; if it can't, tap <b>Reconnect Google</b>. Edits made meanwhile wait here and go out after you reconnect.</li>
       </ol>
@@ -323,10 +355,13 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
     <details>
       <summary>Editing events</summary>
       <ul>
+        <li>Tap <b>+</b> (or press <kbd>N</kbd>) and type something like “Dentist Thu 3pm at Main St” or “Gym every weekday 7am”. Glide picks out the day, time, place and repeat as you type.</li>
         <li>Drag an event to move it. Drag its top or bottom edge to resize. Times snap to 15 minutes.</li>
         <li>Drag on empty space to add an event. Zoomed in, it stays inside one day. Zoomed out, or in the all-day strip, it spans whole days.</li>
         <li>On a touch screen, press and hold first, then drag.</li>
-        <li>Tap an event to rename it, change its date and time (tap the date line), move it to another calendar, pin it to the countdown, or delete it.</li>
+        <li>Tap an event to rename it, change its date and time (tap the date line), make it repeat, add a location or notes, move it to another calendar, pin it to the countdown, or delete it.</li>
+        <li>Tap a location to open it in Maps. Web links in notes open too.</li>
+        <li>When you change or delete one date of a repeating event, Glide asks whether you mean just that one or all of them.</li>
         <li><kbd>⌘Z</kbd> undoes. With a mouse, hold <kbd>Space</kbd> and drag to pan.</li>
         <li>Hold <kbd>F</kbd> for the lens. Press <kbd>/</kbd> to search.</li>
         <li>The Line setting controls the sunrise and sunset line: off, fading in near the pointer, or always shown.</li>
@@ -341,7 +376,8 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
         <li>Drag the date ruler sideways or the hour ruler up/down to stretch one axis.</li>
         <li>Trackpad pinch over the date ruler stretches days only; over the hour ruler, hours only. Holding <kbd>⇧</kbd> or <kbd>⌥</kbd> while pinching does the same.</li>
         <li>On a touch screen, pinch sideways to stretch days, pinch up-down to stretch hours, pinch diagonally for both.</li>
-        <li>Double-tap to zoom in. <kbd>T</kbd> today, <kbd>C</kbd> calendars, <kbd>G</kbd> shape, <kbd>L</kbd> style, <kbd>M</kbd> sound, <kbd>←</kbd><kbd>→</kbd> pan.</li>
+        <li>Glide jumps back to today when you open it after half an hour or more away.</li>
+        <li>Double-tap to zoom in. <kbd>T</kbd> today, <kbd>N</kbd> new event, <kbd>C</kbd> calendars, <kbd>G</kbd> shape, <kbd>L</kbd> style, <kbd>M</kbd> sound, <kbd>←</kbd><kbd>→</kbd> pan.</li>
         <li>Tap the emoji next to a calendar to change its icon. It shows on roomy event bubbles.</li>
         <li><kbd>⌥</kbd>-click a switch to show only that calendar.</li>
       </ul>
@@ -350,6 +386,7 @@ body.glass .sunin,body.glass #find button{background:color-mix(in srgb,var(--ink
   </div>
 </aside>
 <div id="pop" hidden></div>
+<div id="ask" hidden role="dialog" aria-live="polite"></div>
 <div id="toast"></div>
 <div id="drop" hidden>Drop .ics or .zip files</div>
 
@@ -438,7 +475,7 @@ function parseICS(text){
       switch(p.name){
         case "SUMMARY": ev.t=unesc(p.value); break;
         case "LOCATION": ev.l=unesc(p.value); break;
-        case "DESCRIPTION": ev.n=unesc(p.value).slice(0,600); break;
+        case "DESCRIPTION": ev.n=unesc(p.value).slice(0,4000); break;
         case "UID": ev.uid=p.value.trim(); break;
         case "STATUS": ev.st=p.value.trim().toUpperCase(); break;
         case "DTSTART": ev.ds={v:p.value,p:p.params}; break;
@@ -1472,9 +1509,14 @@ function commitDrag(x,y){
     return;
   }
   const o=d.o; if(d.a?(d.sd===o.sd&&d.ed===o.ed):(d.s===o.s&&d.e===o.e)) return;
-  const no=applyEdit(o,d); sfx.snap(); buzz(10);
-  if(no&&!RM){ tapO=no; tapT=performance.now(); }
-  toast(no?fmtWhen(no):"Moved",true);
+  if(seriesOf(o)){ drag=d; kick(); }   // keep showing where it would go while asking
+  editTime(o,d).then(no=>{
+    if(drag===d){ drag=null; kick(); }
+    if(no===false||no==="google") return;
+    sfx.snap(); buzz(10);
+    if(no&&!RM){ tapO=no; tapT=performance.now(); }
+    toast(no?fmtWhen(no):"Moved",true);
+  });
 }
 
 function startGesture(e){
@@ -1619,19 +1661,20 @@ function openPop(o,he,r,opts){
   sc.onchange=()=>moveToCal(o,sc.value);
   cal.append(sc);
   const ttl=mk("input","ttl"); ttl.id="popTitle"; ttl.value=o.M.t; ttl.placeholder="Title"; ttl.autocomplete="off"; ttl.setAttribute("aria-label","Event title");
-  ttl.onchange=()=>retitle(o,ttl.value);
+  ttl.onchange=()=>retitle(o,ttl.value,false,ttl);
   ttl.onkeydown=e=>{ if(e.key==="Enter") ttl.blur(); else if(e.key==="Escape"){ ttl.value=o.M.t; closePop(); } };
   const when=mk(o.c.ro?"div":"button","when",fmtWhen(o));
   if(!o.c.ro){ when.type="button"; when.title="Change date and time"; when.setAttribute("aria-label",`${fmtWhen(o)}. Change date and time`); when.onclick=()=>editWhen(o,when); }
   pop.append(cal,ttl,when);
-  if(o.M.r||o.M.ri) pop.append(mk("div","where","Repeats · moving or deleting changes only this one"));
-  if(o.M.l) pop.append(mk("div","where",o.M.l));
-  if(o.M.n) pop.append(mk("div","notes",o.M.n));
+  if(!o.c.ro&&(seriesOf(o)||!o.M.ri)) pop.append(repeatRow(o,mk));
+  else if(o.M.r||o.M.ri) pop.append(mk("div","where",o.M.r?ruleText(o.M.r,repWd(o.M),repMd(o.M)):"Repeats"));
+  pop.append(detailsBox(o,mk));
   const acts=mk("div","acts"), pinTxt=()=>o.M.pin?"Pinned to countdown":"Pin to countdown";
   const pin=mk("button",o.M.pin?"on":"",pinTxt());
   pin.onclick=()=>{ if(o.M.pin) delete o.M.pin; else o.M.pin=true; pin.className=o.M.pin?"on":""; pin.textContent=pinTxt(); sfx[o.M.pin?"on":"off"](); renderBoard(); save(); };
-  const delTxt=o.M.r?"Delete this one":"Delete", del=mk("button","",delTxt); let armT=0;
+  const delTxt=seriesOf(o)?"Delete…":"Delete", del=mk("button","",delTxt); let armT=0;
   del.onclick=()=>{
+    if(seriesOf(o)){ deleteOcc(o); return; }
     if(!del.classList.contains("armed")){ del.classList.add("armed"); del.textContent="Confirm delete"; clearTimeout(armT); armT=setTimeout(()=>{ del.classList.remove("armed"); del.textContent=delTxt; },3000); return; }
     deleteOcc(o);
   };
@@ -1697,8 +1740,10 @@ function editWhen(o,whenEl){
     e.preventDefault(); const d=check(); if(typeof d==="string") return;
     if(d.a===!!o.a&&(d.a?(d.sd===o.sd&&d.ed===o.ed):(d.s===o.s&&d.e===o.e))){ close(); return; }
     if(!o.c.occ.includes(o)){ close(); return; }
-    const no=applyEdit(o,d); sfx.snap(); buzz(10);
-    reopen(no); if(no) toast(fmtWhen(no),true);
+    editTime(o,d).then(no=>{
+      if(no===false||no==="google") return;
+      sfx.snap(); buzz(10); reopen(no); if(no) toast(fmtWhen(no),true);
+    });
   };
   whenEl.replaceWith(f); check(); fitPop();
   if(matchMedia("(pointer:fine)").matches) sd.focus();
@@ -1713,6 +1758,7 @@ function closePop(){
   const t=$("#popTitle"), o=sel;
   pop.hidden=true; sel=null;
   if(t&&o&&o.c.occ.includes(o)&&t.value.trim()&&t.value.trim()!==o.M.t) retitle(o,t.value,true);   // keep a title typed just before closing
+  if(!t&&askOpen()&&askRes) askRes(null);
   kick();
 }
 
@@ -1727,8 +1773,19 @@ function undo(){
 }
 const refind=(c,M,o)=>c.occ.find(q=>q.M===M&&(q.a?q.sd===o.sd:q.s===o.s))||c.occ.find(q=>q.M===M);
 function reopen(no){ if(no&&lastPop&&!pop.hidden) openPop(no,{...lastPop.he,o:no},lastPop.r,{quiet:true}); else { pop.hidden=true; sel=null; } }
-function retitle(o,val,quiet){
+let titleAsk=null;
+function retitle(o,val,quiet,input){
   val=val.trim()||"(No title)"; if(val===o.M.t) return;
+  if(seriesOf(o)){
+    if(titleAsk&&titleAsk.M===o.M&&titleAsk.val===val) return;   // already asking about this one
+    const me=titleAsk={M:o.M,val};
+    editFields(o,{t:val}).then(no=>{
+      if(titleAsk===me) titleAsk=null;
+      if(no===false){ if(input&&input.isConnected&&sel===o) input.value=o.M.t; return; }
+      if(no!=="google"&&!pop.hidden&&sel===o) reopen(no);
+    });
+    return;
+  }
   pushUndo([o.c]); o.M.t=val; expandCal(o.c); changed();
   if(!quiet) reopen(refind(o.c,o.M,o));
 }
@@ -1738,20 +1795,452 @@ function moveToCal(o,id){
   if(!t.on) setOn(t,true);
   expandCal(o.c); expandCal(t); changed(); reopen(refind(t,o.M,o));
 }
-function deleteOcc(o){
+async function deleteOcc(o){
+  const kind=seriesOf(o); let scope="one";
+  if(kind){ scope=await askScope("delete"); if(!scope||!o.c.occ.includes(o)) return; }
+  if(kind==="google"&&scope==="all"){ gSeriesDelete(o); return; }
   pushUndo([o.c]);
-  if(o.M.r) o.M.x=(o.M.x||[]).concat(keyOfOcc(o)); else o.c.masters=o.c.masters.filter(m=>m!==o.M);
-  expandCal(o.c); pop.hidden=true; sel=null; changed(); sfx.off(); toast("Deleted",true);
+  if(kind==="local"&&scope==="one") o.M.x=(o.M.x||[]).concat(keyOfOcc(o)); else o.c.masters=o.c.masters.filter(m=>m!==o.M);
+  expandCal(o.c); pop.hidden=true; sel=null; changed(); sfx.off(); toast(kind&&scope==="all"?"Deleted the series":"Deleted",true);
 }
 function applyEdit(o,d){   // move or resize; a repeating event is changed for this one date only
-  const c=o.c, M=o.M; pushUndo([c]); let N=M;
-  if(M.r){ M.x=(M.x||[]).concat(keyOfOcc(o)); N={t:M.t,a:M.a}; if(M.l) N.l=M.l; if(M.n) N.n=M.n; c.masters.push(N); }
+  const c=o.c, M=o.M; pushUndo([c]);
+  const N=M.r?splitOcc(o):M;
   N.a=!!d.a;
   if(d.a){ const f=fromDn(d.sd); N.w=[f.y,f.m,f.d,0,0,0]; N.dur=d.ed-d.sd; }
   else { const t=new Date(d.s); N.w=[t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes(),0]; N.dur=d.e-d.s; }
   N.z="L"; expandCal(c); changed();
   return c.occ.find(q=>q.M===N);
 }
+
+/* ---------- repeating series ---------- */
+const WD=["SU","MO","TU","WE","TH","FR","SA"];
+// "local": the rule is kept in Glide. "google": Google keeps the rule and Glide has one copy per date. null: not a series.
+const seriesOf=o=>o.M.r?"local":(o.M.ri&&o.M.rg&&o.c.gid&&!o.c.ro)?"google":null;
+function ruleParts(r){ const p={}; for(const kv of String(r||"").split(";")){ const i=kv.indexOf("="); if(i>0) p[kv.slice(0,i).trim().toUpperCase()]=kv.slice(i+1).trim(); } return p; }
+const ruleStr=p=>Object.keys(p).sort().map(k=>k+"="+p[k]).join(";");
+const REPEATS=[["","Doesn't repeat"],["FREQ=DAILY","Every day"],["FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR","Every weekday"],["FREQ=WEEKLY","Every week"],["FREQ=WEEKLY;INTERVAL=2","Every 2 weeks"],["FREQ=MONTHLY","Every month"],["FREQ=YEARLY","Every year"]];
+// Which of the choices above a rule is, and how it ends. wd/md: weekday and day of month of the first date.
+function repeatOf(r,wd,md){
+  if(!r) return {kind:"",end:"never"};
+  const p=ruleParts(r), out={end:p.UNTIL?"until":p.COUNT?"count":"never", until:p.UNTIL||"", count:+p.COUNT||0};
+  delete p.UNTIL; delete p.COUNT; delete p.WKST;
+  if(p.INTERVAL==="1") delete p.INTERVAL;
+  if(p.FREQ==="WEEKLY"&&p.BYDAY===WD[wd]) delete p.BYDAY;
+  if(p.FREQ==="MONTHLY"&&p.BYMONTHDAY===String(md)) delete p.BYMONTHDAY;
+  const core=ruleStr(p);
+  for(const [v] of REPEATS) if(v&&ruleStr(ruleParts(v))===core){ out.kind=v; return out; }
+  out.kind="custom"; out.core=core; return out;
+}
+const utcStamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+function buildRule(kind,core,end,untilDn,count,a,wd){
+  if(!kind) return "";
+  let r=kind==="custom"?core:kind;
+  if(kind==="FREQ=WEEKLY"||kind==="FREQ=WEEKLY;INTERVAL=2") r+=";BYDAY="+WD[wd];
+  if(end==="until"&&untilDn!=null) r+=";UNTIL="+(a?ymd(untilDn).replace(/-/g,""):utcStamp(atMin(untilDn,1440)-1000));
+  else if(end==="count"&&count>0) r+=";COUNT="+count;
+  return r;
+}
+function untilDnOf(s){
+  const u=parseDT(s,{},null); if(!u) return null;
+  return u.allDay?dnOf(u.w[0],u.w[1],u.w[2]):locOf(toMs(u.w,u.z==="U"?"U":"L")).dn;
+}
+function ruleText(r,wd,md){
+  const k=repeatOf(r,wd,md), f=REPEATS.find(x=>x[0]===k.kind);
+  let t=f?f[1]:"Repeats";
+  if(k.end==="until"){ const d=untilDnOf(k.until); if(d!=null){ const g=fromDn(d); t+=` until ${MON[g.m]} ${g.d}`; } }
+  else if(k.end==="count") t+=`, ${k.count} times`;
+  return t;
+}
+// Move a rule's weekdays or month days along when the series moves by dd days. null: it can't be moved.
+function shiftRule(r,dd){
+  if(!r||!dd) return r;
+  const parts=String(r).split(";").map(kv=>{ const i=kv.indexOf("="); return [kv.slice(0,i),kv.slice(i+1)]; });
+  for(const p of parts){
+    const k=p[0].trim().toUpperCase();
+    if(k==="BYDAY"){
+      const out=[];
+      for(const t of p[1].split(",")){ const m=/^([+-]?\d+)?([A-Z]{2})$/.exec(t.trim().toUpperCase()); if(!m||!(m[2] in DOWS)||m[1]) return null; out.push(WD[(DOWS[m[2]]+(dd%7)+7)%7]); }
+      p[1]=out.join(",");
+    } else if(k==="BYMONTHDAY"){
+      const out=[];
+      for(const t of p[1].split(",")){ const n=+t; if(!(n>=1&&n+dd>=1&&n+dd<=28)) return null; out.push(n+dd); }
+      p[1]=out.join(",");
+    } else if(["BYMONTH","BYYEARDAY","BYWEEKNO","BYSETPOS"].includes(k)) return null;
+  }
+  return parts.map(p=>p.join("=")).join(";");
+}
+const dnOfKey=k=>typeof k==="string"?+k.slice(1):locOf(k).dn;
+// a copy of one date of a local series, taken out of the series so it can change on its own
+function splitOcc(o){
+  const M=o.M; M.x=(M.x||[]).concat(keyOfOcc(o));
+  const N={t:M.t,a:!!o.a}; if(M.l) N.l=M.l; if(M.n) N.n=M.n;
+  if(o.a){ const f=fromDn(o.sd); N.w=[f.y,f.m,f.d,0,0,0]; N.dur=o.ed-o.sd; }
+  else { const t=new Date(o.s); N.w=[t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes(),0]; N.dur=o.e-o.s; }
+  N.z="L"; o.c.masters.push(N); return N;
+}
+const MOVE_NO="This repeat pattern can't move to another day here. Change only this one instead.";
+// Move or resize every date of a local series the way one of them (o) was moved to d.
+function shiftSeries(o,d){
+  const M=o.M, dd=(d.a?d.sd:locOf(d.s).dn)-(o.a?o.sd:locOf(o.s).dn), r=shiftRule(M.r,dd);
+  if(r==null) return false;
+  const m0=M.a?dnOf(M.w[0],M.w[1],M.w[2]):locOf(toMs(M.w,M.z)).dn, f=fromDn(m0+dd);
+  if(d.a){ M.w=[f.y,f.m,f.d,0,0,0]; M.dur=d.ed-d.sd; }
+  else { const t=new Date(d.s); M.w=[f.y,f.m,f.d,t.getHours(),t.getMinutes(),0]; M.dur=d.e-d.s; }
+  if(M.x&&M.x.length) M.x=M.x.map(k=>"d"+(dnOfKey(k)+dd));
+  M.a=!!d.a; M.z="L"; M.r=r;
+  return true;
+}
+
+/* the "only this one or all of them?" question */
+let askRes=null;
+function askScope(verb){
+  return new Promise(res=>{
+    if(askRes) askRes(null);
+    const a=$("#ask"); a.innerHTML="";
+    const p=document.createElement("p");
+    p.textContent=verb==="delete"?"Delete only this date, or every date in the series?":"Change only this date, or every date in the series?";
+    const btns=document.createElement("div"); btns.className="btns";
+    const b=(txt,cls,val)=>{ const n=document.createElement("button"); n.type="button"; n.textContent=txt; if(cls) n.className=cls; n.onclick=()=>done(val); btns.append(n); return n; };
+    let finished=false;
+    const done=v=>{ if(finished) return; finished=true; if(askRes===done) askRes=null; a.hidden=true; a.onkeydown=null; res(v); kick(); };
+    b("Cancel","",null);
+    const one=b(verb==="delete"?"Delete this one":"This one","",  "one");
+    b(verb==="delete"?"Delete all":"All of them",verb==="delete"?"danger":"main","all");
+    a.append(p,btns); a.hidden=false; askRes=done;
+    a.onkeydown=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); done(null); } };
+    one.focus({preventScroll:true});
+  });
+}
+const askOpen=()=>!$("#ask").hidden;
+
+/* Google keeps the rule of its repeating events; changes to the whole series go straight to it */
+const gRuleCache=new Map();
+async function gMaster(c,rg){
+  const m=await gFetch("GET",`/calendars/${enc(c.gid)}/events/${enc(rg)}?fields=id,start,end,recurrence`);
+  const line=(m&&m.recurrence||[]).find(l=>/^RRULE:/i.test(l));
+  let s0;
+  if(m&&m.start&&m.start.date) s0=dnYmd(m.start.date); else if(m&&m.start) s0=locOf(Date.parse(m.start.dateTime)).dn;
+  const info={r:line?line.slice(6):"", a:!!(m&&m.start&&m.start.date), wd:s0!=null?fromDn(s0).w:0, md:s0!=null?fromDn(s0).d:1, m};
+  gRuleCache.set(c.gid+"\n"+rg,info); return info;
+}
+const mineErr=why=>Object.assign(new Error(why),{mine:true,why});
+async function gSeriesRun(o,done,fn){
+  const c=o.c;
+  pop.hidden=true; sel=null; kick();
+  if(!gTokOk()){ gShowPill(); toast("Reconnect Google, then try that again."); return false; }
+  if(navigator.onLine===false){ toast("You're offline. Try again when you're back online."); return false; }
+  for(let i=0;gBusy&&i<120;i++) await new Promise(r=>setTimeout(r,150));
+  if(gBusy){ toast("Google is busy. Try again in a moment."); return false; }
+  gBusy=true; clearTimeout(gPushT);
+  try{
+    await gPush(); await fn(); await gPull(); changedQuiet();
+    for(let i=undoStack.length-1;i>=0;i--) if(undoStack[i].some(s=>s.id===c.id)) undoStack.splice(i,1);   // Google has the change now
+    sfx.snap(); toast(done); return true;
+  }catch(e){
+    if(e.auth) gShowPill();
+    toast(e.mine?e.why:e.auth?"Reconnect Google, then try that again.":e.net?"Couldn't reach Google. Try again.":`Google didn't accept that${e.why?`: ${e.why}`:""}.`);
+    try{ await gPull(); changedQuiet(); }catch(_){}
+    return false;
+  }finally{
+    gBusy=false; gShowPill(); refreshAges();
+    if(gAgain){ gAgain=false; setTimeout(()=>gSync("again"),300); }
+  }
+}
+const gMasterPath=o=>`/calendars/${enc(o.c.gid)}/events/${enc(o.M.rg)}`;
+function gSeriesDelete(o){
+  return gSeriesRun(o,"Deleted the series",async()=>{ try{ await gFetch("DELETE",gMasterPath(o)); }catch(e){ if(!e.gone) throw e; } });
+}
+// change every date of a Google series: fields {t,l,n}, a new time d (from moving one date), or a new rule
+function gSeriesEdit(o,{fields,d,rule}){
+  return gSeriesRun(o,"Changed the whole series",async()=>{
+    const body={};
+    if(fields){ if("t" in fields) body.summary=fields.t; if("l" in fields) body.location=fields.l||""; if("n" in fields) body.description=fields.n||""; }
+    if(d||rule!=null){
+      const {m}=await gMaster(o.c,o.M.rg), rec=(m.recurrence||[]).slice();
+      if(rule!=null){ const i=rec.findIndex(l=>/^RRULE:/i.test(l)); if(i>=0) rec[i]="RRULE:"+rule; else rec.unshift("RRULE:"+rule); body.recurrence=rec; }
+      if(d){
+        if(!!m.start.date!==!!d.a) throw mineErr("Glide can't switch a whole series between all-day and timed. Change just this one, or do it in Google Calendar.");
+        const dd=(d.a?d.sd:locOf(d.s).dn)-(o.a?o.sd:locOf(o.s).dn);
+        if(dd){
+          const out=[]; for(const l of (body.recurrence||rec)){ if(/^RRULE:/i.test(l)){ const r=shiftRule(l.slice(6),dd); if(r==null) throw mineErr(MOVE_NO); out.push("RRULE:"+r); } else out.push(l); }
+          body.recurrence=out;
+        }
+        if(d.a){ const s0=dnYmd(m.start.date)+dd; body.start={date:ymd(s0)}; body.end={date:ymd(s0+(d.ed-d.sd))}; }
+        else {
+          const s0=new Date(Date.parse(m.start.dateTime)), ns=new Date(d.s), tz=m.start.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
+          const t=new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+dd,ns.getHours(),ns.getMinutes());
+          body.start={dateTime:t.toISOString(),timeZone:tz}; body.end={dateTime:new Date(t.getTime()+(d.e-d.s)).toISOString(),timeZone:(m.end&&m.end.timeZone)||tz};
+        }
+      }
+    }
+    await gFetch("PATCH",gMasterPath(o),body);
+  });
+}
+
+/* edits that may ask "this one or all?" first. They resolve to the event's new date (or null), false if cancelled, or "google" when Google took it. */
+async function editTime(o,d){
+  const kind=seriesOf(o); let scope="one";
+  if(kind){ scope=await askScope("change"); if(!scope) return false; }
+  if(kind==="google"&&scope==="all"){ await gSeriesEdit(o,{d}); return "google"; }
+  if(kind==="local"&&scope==="all"){
+    if(shiftRule(o.M.r,(d.a?d.sd:locOf(d.s).dn)-(o.a?o.sd:locOf(o.s).dn))==null){ toast(MOVE_NO); return false; }
+    pushUndo([o.c]); shiftSeries(o,d); expandCal(o.c); changed();
+    const st=d.a?d.sd:d.s; return o.c.occ.find(q=>q.M===o.M&&(q.a?q.sd:q.s)===st)||o.c.occ.find(q=>q.M===o.M)||null;
+  }
+  return applyEdit(o,d);
+}
+async function editFields(o,fields){
+  const kind=seriesOf(o); let scope="one";
+  if(kind){ scope=await askScope("change"); if(!scope) return false; }
+  if(kind==="google"&&scope==="all"){ await gSeriesEdit(o,{fields}); return "google"; }
+  const c=o.c; pushUndo([c]);
+  const M=kind==="local"&&scope==="one"?splitOcc(o):o.M;
+  for(const k in fields){ const v=fields[k]; if(k==="t") M.t=v; else if(v) M[k]=v; else delete M[k]; }
+  if(c.gid&&("l" in fields||"n" in fields)) M.dl=1;   // tells the Google sync these changed
+  expandCal(c); changed();
+  return refind(c,M,o)||null;
+}
+function setRule(o,rule){
+  const kind=seriesOf(o);
+  if(kind==="google") return gSeriesEdit(o,{rule});
+  const c=o.c, M=o.M; pushUndo([c]);
+  if(!rule){   // stop repeating: keep just the date that's open
+    delete M.r; delete M.x;
+    if(o.a){ const f=fromDn(o.sd); M.w=[f.y,f.m,f.d,0,0,0]; }
+    else { const t=new Date(o.s); M.w=[t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes(),0]; M.z="L"; }
+  } else M.r=rule;
+  expandCal(c); changed();
+  reopen(refind(c,M,o));
+  toast(rule?ruleText(rule,repWd(M),repMd(M)):"Doesn't repeat",true);
+}
+const repStart=M=>M.a?dnOf(M.w[0],M.w[1],M.w[2]):locOf(toMs(M.w,M.z)).dn;
+const repWd=M=>fromDn(repStart(M)).w, repMd=M=>fromDn(repStart(M)).d;
+
+/* the repeat row in the popover */
+function repeatRow(o,mk){
+  const kind=seriesOf(o), row=mk("div","rep");
+  let info;
+  if(kind==="google"){
+    info=gRuleCache.get(o.c.gid+"\n"+o.M.rg);
+    if(!info){
+      row.append(document.createTextNode("Repeats"));
+      if(gTokOk()) gMaster(o.c,o.M.rg).then(()=>{ if(row.isConnected&&sel===o) row.replaceWith(repeatRow(o,mk)); }).catch(()=>{});
+      return row;
+    }
+  } else info={r:o.M.r||"", a:!!o.a, wd:o.M.r?repWd(o.M):fromDn(o.a?o.sd:locOf(o.s).dn).w, md:o.M.r?repMd(o.M):fromDn(o.a?o.sd:locOf(o.s).dn).d};
+  const cur=repeatOf(info.r,info.wd,info.md);
+  const s=mk("select"); s.setAttribute("aria-label","Repeat");
+  for(const [v,t] of REPEATS){ if(!v&&kind==="google") continue; const op=mk("option",null,t); op.value=v; s.append(op); }
+  if(cur.kind==="custom"){ const op=mk("option",null,"Custom repeat"); op.value="custom"; s.append(op); }
+  s.value=cur.kind;
+  const ends=mk("select"); ends.setAttribute("aria-label","Ends");
+  for(const [v,t] of [["never","forever"],["until","until a date"]].concat(cur.end==="count"?[["count",`${cur.count} times`]]:[])){ const op=mk("option",null,t); op.value=v; ends.append(op); }
+  ends.value=cur.end;
+  const ud=mk("input"); ud.type="date"; ud.setAttribute("aria-label","Last date");
+  const here=o.a?o.sd:locOf(o.s).dn, ud0=cur.end==="until"?untilDnOf(cur.until):null;
+  ud.value=ymd(ud0!=null?ud0:here+91);
+  const show=()=>{ ends.hidden=!s.value; ud.hidden=!s.value||ends.value!=="until"; };
+  const apply=()=>{
+    show();
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(ud.value), u=m?dnOf(+m[1],+m[2]-1,+m[3]):null;
+    if(ends.value==="until"&&u==null) return;
+    const r=buildRule(s.value,cur.core,ends.value,u,cur.count,info.a,info.wd);
+    if(r===(info.r||"")) return;
+    setRule(o,r);
+  };
+  s.onchange=ends.onchange=ud.onchange=apply;
+  show(); row.append(s,ends,ud);
+  return row;
+}
+
+/* location and notes */
+function linkify(el,text){
+  const re=/\b(?:https?:\/\/|www\.)[^\s<>"]+/gi; let i=0, m;
+  while((m=re.exec(text))){
+    const u=m[0].replace(/[.,;:!?)\]}'"]+$/,""); if(!u) continue;
+    el.append(text.slice(i,m.index));
+    const a=document.createElement("a"); a.href=/^www\./i.test(u)?"https://"+u:u; a.textContent=u; a.target="_blank"; a.rel="noopener noreferrer";
+    el.append(a); i=m.index+u.length; re.lastIndex=i;
+  }
+  el.append(text.slice(i));
+}
+function placeLink(el,l){
+  if(/\b(?:https?:\/\/|www\.)/i.test(l)){ linkify(el,l); return; }
+  const a=document.createElement("a"); a.href="https://maps.apple.com/?q="+encodeURIComponent(l); a.textContent=l; a.target="_blank"; a.rel="noopener noreferrer"; a.title="Open in Maps";
+  el.append(a);
+}
+function detailsBox(o,mk){
+  const box=mk("div","det");
+  if(o.M.l){ const w=mk("div","where"); placeLink(w,o.M.l); box.append(w); }
+  if(o.M.n){ const n=mk("div","notes"); linkify(n,o.M.n); box.append(n); }
+  if(o.c.ro) return box;
+  const b=mk("button","detBtn",o.M.l||o.M.n?"Edit location and notes":"Add location or notes"); b.type="button";
+  b.onclick=()=>{
+    const f=mk("form","detEd"); f.noValidate=true;
+    const li=mk("input"); li.placeholder="Location"; li.value=o.M.l||""; li.autocomplete="off"; li.setAttribute("aria-label","Location");
+    const ni=mk("textarea"); ni.placeholder="Notes"; ni.value=o.M.n||""; ni.setAttribute("aria-label","Notes");
+    const btns=mk("div","btns"), cancel=mk("button","","Cancel"), save=mk("button","save","Save"); cancel.type="button"; save.type="submit"; btns.append(cancel,save);
+    f.append(li,ni,btns);
+    const close=()=>{ f.replaceWith(box); fitPop(); b.focus(); };
+    cancel.onclick=close;
+    f.onkeydown=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); } };
+    f.onsubmit=async e=>{
+      e.preventDefault();
+      const l=li.value.trim().slice(0,1000), n=ni.value.replace(/\s+$/,"").slice(0,8000);
+      if(l===(o.M.l||"")&&n===(o.M.n||"")){ close(); return; }
+      if(!o.c.occ.includes(o)){ close(); return; }
+      const no=await editFields(o,{l,n});
+      if(no===false) return;
+      if(no!=="google"){ sfx.snap(); reopen(no); toast("Saved",true); }
+    };
+    box.replaceWith(f); fitPop(); li.focus();
+  };
+  box.append(b);
+  return box;
+}
+/* ---------- quick add ---------- */
+const WDN={sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,thurs:4,tues:2,weds:3,thur:4,sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+const MONN={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11,sept:8,jan:0,feb:1,mar:2,apr:3,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+const WDRE=Object.keys(WDN).join("|"), MONRE=Object.keys(MONN).join("|");
+const NUMW={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10};
+// Read "Dentist Thu 3pm at Main St" into a title, a time and a place. Everything it doesn't recognise stays in the title.
+function parseQuick(text,now){
+  now=now==null?Date.now():now;
+  let s=" "+String(text||"").replace(/\s+/g," ").trim()+" ";
+  const today=locOf(now).dn, tw=fromDn(today).w;
+  const find=(re,ok)=>{ re.lastIndex=0; let m; while((m=re.exec(s))){ if(!ok||ok(m)){ s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length); return m; } re.lastIndex=m.index+1; } return null; };
+  const B="(?=[\\s,.;!?])";
+  let allDay=!!find(/\s(?:all[- ]?day)(?=[\s,.;])/gi);
+  // repeat
+  let rule=null, ruleWd=null, m;
+  if((m=find(new RegExp("\\s(?:every\\s+(other\\s+week|2\\s+weeks|two\\s+weeks|weekday|week ?day|day|week|month|year|"+WDRE+")s?|(daily|weekly|biweekly|fortnightly|monthly|yearly|annually|weekdays))"+B,"gi")))){
+    const w=(m[1]||m[2]).toLowerCase().replace(/\s+/g," ");
+    if(w==="day"||w==="daily") rule="FREQ=DAILY";
+    else if(/^week ?day|weekdays$/.test(w)) rule="FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR";
+    else if(w==="week"||w==="weekly") rule="FREQ=WEEKLY";
+    else if(/other week|2 weeks|two weeks|biweekly|fortnightly/.test(w)) rule="FREQ=WEEKLY;INTERVAL=2";
+    else if(w==="month"||w==="monthly") rule="FREQ=MONTHLY";
+    else if(/year|annually/.test(w)) rule="FREQ=YEARLY";
+    else if(w in WDN){ rule="FREQ=WEEKLY"; ruleWd=WDN[w]; }
+  }
+  // how long
+  let durMin=null, durDays=null;
+  if((m=find(/\sfor\s+(half an hour|a half hour|an hour and a half|an hour|a day|(\d+(?:\.\d+)?|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s*(h|hr|hrs|hours?|m|mins?|minutes?|d|days?))(?=[\s,.;])/gi))){
+    const w=m[1].toLowerCase();
+    if(w.startsWith("half")||w==="a half hour") durMin=30; else if(w==="an hour and a half") durMin=90; else if(w==="an hour") durMin=60; else if(w==="a day") durDays=1;
+    else { const n=NUMW[m[2].toLowerCase()]||+m[2], u=m[3].toLowerCase(); if(u[0]==="d") durDays=Math.max(1,Math.round(n)); else durMin=Math.round(u[0]==="h"?n*60:n); }
+  }
+  // times
+  const T="(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm|a\\.m\\.|p\\.m\\.)|(a|p))?";
+  const mins=(h,mm,mer,guess)=>{
+    h=+h; mm=+(mm||0); if(mm>59) return null;
+    if(mer){ if(h<1||h>12) return null; return (h%12+(mer[0].toLowerCase()==="p"?12:0))*60+mm; }
+    if(h>23) return null;
+    if(guess&&h>=1&&h<=7) h+=12;   // "at 3" is almost always the afternoon
+    return h*60+mm;
+  };
+  const merOf=(a,b)=>a||b||"";
+  let t0=null, t1=null;
+  if((m=find(new RegExp("\\s(from\\s+|at\\s+|@\\s*)?"+T+"\\s*(?:-|–|—|to|until|till)\\s*"+T+B,"gi"),x=>x[1]||x[3]||x[4]||x[5]||x[7]||x[8]||x[9]))){
+    const m1=merOf(m[4],m[5]), m2=merOf(m[8],m[9]);
+    if(m1&&m2){ t0=mins(m[2],m[3],m1); t1=mins(m[6],m[7],m2); }
+    else if(m2){ t1=mins(m[6],m[7],m2); t0=mins(m[2],m[3],m2); if(t0!=null&&t1!=null&&t0>=t1) t0=mins(m[2],m[3],m2[0].toLowerCase()==="p"?"am":"pm"); }
+    else if(m1){ t0=mins(m[2],m[3],m1); t1=mins(m[6],m[7],m1); if(t0!=null&&t1!=null&&t1<=t0) t1+=720; }
+    else { t0=mins(m[2],m[3],"",true); t1=mins(m[6],m[7],"",true); if(t0!=null&&t1!=null&&t1<=t0) t1+=720; }
+    if(t0==null||t1==null){ t0=t1=null; }
+  }
+  if(t0==null){
+    if((m=find(/\s(?:at\s+)?(noon|midday|midnight)(?=[\s,.;])/gi))) t0=m[1].toLowerCase()==="midnight"?0:720;
+    else if((m=find(new RegExp("\\s(?:at\\s+|@\\s*)?(\\d{1,2})(?::(\\d{2}))?(?:\\s*(am|pm|a\\.m\\.|p\\.m\\.)|(a|p))"+B,"gi")))) t0=mins(m[1],m[2],m[3]||m[4]);
+    else if((m=find(/\s(?:at\s+|@\s*)?(\d{1,2}):(\d{2})(?=[\s,.;])/gi))) t0=mins(m[1],m[2],"",+m[1]<8&&+m[1]>0);
+    else if((m=find(/\s(?:at|@)\s*(\d{1,2})(?=[\s,.;])/gi))) t0=mins(m[1],null,"",true);
+  }
+  // dates
+  let dn=null;
+  const fixYear=(y,mo,d)=>{ if(y!=null){ y=+y; if(y<100) y+=2000; } const ok=(yy)=>{ const n=dnOf(yy,mo,d), f=fromDn(n); return f.m===mo&&f.d===d?n:null; };
+    if(y!=null) return ok(y); const cy=fromDn(today).y; const n=ok(cy); return n!=null&&n>=today?n:ok(cy+1); };
+  if(find(/\s(?:on\s+)?the day after tomorrow(?=[\s,.;])/gi)) dn=today+2;
+  else if(find(/\s(?:on\s+)?(?:today|tonight|this evening|this afternoon|this morning)(?=[\s,.;])/gi)) dn=today;
+  else if(find(/\s(?:on\s+)?(?:tomorrow|tmrw|tmr|tmw)(?=[\s,.;])/gi)) dn=today+1;
+  else if((m=find(/\sin\s+(\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(days?|weeks?)(?=[\s,.;])/gi))) dn=today+(NUMW[m[1].toLowerCase()]||+m[1])*(m[2][0].toLowerCase()==="w"?7:1);
+  else if((m=find(/\s(\d{4})-(\d{1,2})-(\d{1,2})(?=[\s,.;])/g))) dn=fixYear(m[1],+m[2]-1,+m[3]);
+  else if((m=find(/\s(?:on\s+)?(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?=[\s,.;])/g))) dn=fixYear(m[3],+m[1]-1,+m[2]);
+  else if((m=find(new RegExp("\\s(?:on\\s+)?("+MONRE+")\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?"+B,"gi")))) dn=fixYear(m[3],MONN[m[1].toLowerCase()],+m[2]);
+  else if((m=find(new RegExp("\\s(?:on\\s+)?(?:the\\s+)?(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?("+MONRE+")\\.?(?:,?\\s+(\\d{4}))?"+B,"gi")))) dn=fixYear(m[3],MONN[m[2].toLowerCase()],+m[1]);
+  else if((m=find(new RegExp("\\s(?:on\\s+)?(next\\s+|this\\s+)?("+WDRE+")\\.?"+B,"gi")))){
+    const w=WDN[m[2].toLowerCase()];
+    if(m[1]&&/next/i.test(m[1])){ const mon=today+(((1-tw+7)%7)||7); dn=mon+((w+6)%7); }
+    else dn=today+((w-tw+7)%7);
+  }
+  if(dn==null&&ruleWd!=null) dn=today+((ruleWd-tw+7)%7);
+  // place: "@ Cafe" anywhere at the end, or "at Something" when it starts with a capital or a number
+  let l="";
+  if((m=find(/\s@\s*([^@]+?)\s*$/g))) l=m[1];
+  else if((m=find(/\s(?:at)\s+((?:the\s+)?[A-Z0-9][^]*?)\s*$/g,x=>!/^(?:the\s+)?(?:\d+\s*(?:days?|weeks?|min|minutes?|hours?)\b)/i.test(x[1])))) l=m[1];
+  l=l.replace(/[\s,;.]+$/,"").trim();
+  // title
+  let t=s.replace(/\s+/g," ").trim();
+  for(let i=0;i<4;i++) t=t.replace(/(?:^|\s)(?:on|at|from|for|this|next|the|by|in|,|-|–)\s*$/i,"").replace(/^(?:on|at|from|for)\s+/i,"").replace(/^[,;\-–\s]+|[,;\-–\s]+$/g,"").trim();
+  const out={t:t||"New event", l, rule, given:{date:dn!=null, time:t0!=null}};
+  if(t0==null||allDay){
+    const sd=dn==null?today:dn; out.a=true; out.sd=sd; out.ed=sd+(durDays||1);
+  } else {
+    let d0=dn; if(d0==null) d0=atMin(today,t0)>now?today:today+1;
+    out.a=false; out.s=atMin(d0,t0);
+    out.e=t1!=null?atMin(d0,t1):out.s+(durMin||60)*6e4;
+    if(out.e<=out.s) out.e+=DAY;
+  }
+  return out;
+}
+function openQuickAdd(){
+  if(!pop.hidden) closePop();
+  const mk=(tag,cls,txt)=>{ const n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; };
+  pop.hidden=true; void pop.offsetWidth; pop.innerHTML=""; sel=null; lastPop=null; kick();
+  const own=cals.filter(c=>!c.sample&&!c.ro), def=own.find(c=>c.id===ui.lastCal)||own.find(c=>c.source==="Local")||own[0];
+  const f=mk("form","qa"); f.noValidate=true;
+  const inp=mk("input"); inp.id="qaIn"; inp.placeholder="Dentist Thu 3pm at Main St"; inp.autocomplete="off"; inp.enterKeyHint="done"; inp.setAttribute("aria-label","New event"); inp.spellcheck=false;
+  const prev=mk("div","prev"); prev.setAttribute("aria-live","polite");
+  let sc=null;
+  const color=()=>{ const c=sc?cals.find(x=>x.id===sc.value):def; pop.style.setProperty("--c",(c||previewCal()).css.solid); };
+  if(own.length>1){
+    const row=mk("div","cal"); row.append(mk("i")); sc=mk("select"); sc.setAttribute("aria-label","Calendar");
+    for(const c of own){ const op=mk("option",null,c.name); op.value=c.id; op.selected=c===def; sc.append(op); }
+    sc.onchange=color; row.append(sc); f.append(row);
+  }
+  const btns=mk("div","btns"), cancel=mk("button","","Cancel"), add=mk("button","save","Add"); cancel.type="button"; add.type="submit"; btns.append(cancel,add);
+  f.append(mk("h4",null,"New event"),inp,prev,btns);
+  const show=()=>{
+    const v=inp.value.trim(); prev.textContent=""; add.disabled=!v;
+    if(!v){ prev.textContent="Type a title with a day and time, like “Lunch with Sam Fri 12:30 @ Nopa”."; return; }
+    const q=parseQuick(v);
+    const b=mk("b",null,q.t); prev.append(b,document.createTextNode(" · "+fmtWhen(q)+(q.rule?" · "+ruleText(q.rule,fromDn(q.a?q.sd:locOf(q.s).dn).w,fromDn(q.a?q.sd:locOf(q.s).dn).d).toLowerCase():"")+(q.l?" · "+q.l:"")));
+  };
+  inp.oninput=show; cancel.onclick=closePop;
+  f.onsubmit=e=>{
+    e.preventDefault(); const v=inp.value.trim(); if(!v) return;
+    const q=parseQuick(v);
+    let c=sc?cals.find(x=>x.id===sc.value):def; if(!c) c=targetCal(); else if(!c.on) setOn(c,true);
+    pushUndo([c]); let N;
+    if(q.a){ const g=fromDn(q.sd); N={t:q.t,a:true,w:[g.y,g.m,g.d,0,0,0],z:"L",dur:q.ed-q.sd}; }
+    else { const g=new Date(q.s); N={t:q.t,a:false,w:[g.getFullYear(),g.getMonth(),g.getDate(),g.getHours(),g.getMinutes(),0],z:"L",dur:q.e-q.s}; }
+    if(q.l) N.l=q.l;
+    if(q.rule) N.r=buildRule(q.rule,"","never",null,0,q.a,fromDn(q.a?q.sd:locOf(q.s).dn).w);
+    c.masters.push(N); ui.lastCal=c.id; expandCal(c); changed();
+    pop.hidden=true; sel=null;
+    const no=c.occ.filter(x=>x.M===N).sort((a,b)=>startOf(a)-startOf(b))[0];
+    sfx.on(); buzz(10);
+    if(no){ flyTo(no); ring={o:no,t:performance.now(),hold:false}; toast("Added · "+fmtWhen(no),true); } else toast("Added",true);
+  };
+  pop.append(f); color(); show();
+  const x=mk("button","x","✕"); x.type="button"; x.setAttribute("aria-label","Close"); x.onclick=closePop; pop.append(x);
+  pop.hidden=false;
+  const r=$("#addBtn").getBoundingClientRect(), pw=pop.offsetWidth, vw=innerWidth;
+  const left=Math.max(12,Math.min(vw-pw-12,r.right-pw)), top=r.bottom+10;
+  pop.style.left=left+"px"; pop.style.top=top+"px"; pop.style.transformOrigin=`${r.left+r.width/2-left}px -10px`;
+  inp.focus();
+}
+$("#addBtn").onclick=()=>{ sfx.tap(); buzz(8); if(!pop.hidden&&$("#qaIn")) closePop(); else openQuickAdd(); };
 
 /* ---------- search ---------- */
 function runSearch(keep){
@@ -2163,7 +2652,13 @@ function hexHsl(hex){
   if(mx!==mn){ const d=mx-mn; s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; }
   return [Math.round(h),Math.round(s*100),Math.round(l*100)];
 }
-function plainText(s){ return String(s||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/[ \t]+/g," ").trim().slice(0,600); }
+function plainText(s){
+  return String(s||"")
+    .replace(/<a\b[^>]*?href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,(m,h,t)=>{ t=t.replace(/<[^>]+>/g,"").trim(); return !t||t===h||h.replace(/^https?:\/\//,"")===t?h:`${t} (${h})`; })   // keep where links go
+    .replace(/<br\s*\/?>/gi,"\n").replace(/<\/(?:p|div|li|h\d)>/gi,"\n").replace(/<li[^>]*>/gi,"• ").replace(/<[^>]+>/g," ")
+    .replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&")
+    .replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim().slice(0,8000);
+}
 function gToMaster(e){
   if(!e||e.status==="cancelled"||!e.start||!e.end) return null;
   let M;
@@ -2174,20 +2669,51 @@ function gToMaster(e){
     const s=Date.parse(e.start.dateTime), en=Date.parse(e.end.dateTime); if(!isFinite(s)) return null; const d=new Date(s);
     M={t:e.summary||"(No title)", a:false, w:[d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()], z:"U", dur:Math.max(0,(isFinite(en)?en:s)-s)};
   }
-  if(e.location) M.l=String(e.location).slice(0,300);
+  if(e.location) M.l=String(e.location).slice(0,1000);
   const n=plainText(e.description); if(n) M.n=n;
-  M.g=e.id; if(e.recurringEventId) M.ri=1;
+  M.g=e.id; if(e.recurringEventId){ M.ri=1; M.rg=e.recurringEventId; }
   return M;
 }
-// What Glide can change about an event: its title and its time. Two events with the same key need no update.
+// What Glide can change about an event: its title, its time, its place, its notes and how it repeats.
+// gKey covers the title and time; the shadow (what Google had at the last sync) also keeps a fingerprint of the rest.
 function gKey(M){ return M.a ? `a${dnOf(M.w[0],M.w[1],M.w[2])}/${M.dur}/${M.t}` : `t${toMs(M.w,M.z)}/${M.dur}/${M.t}`; }
+const gRk=M=>M.r?M.r+"|"+(M.x||[]).join(","):"";
+const gSh=M=>({k:gKey(M), v:2, lk:hashText(M.l||""), nk:hashText(M.n||""), rk:gRk(M)});
+// Shadows saved before this version only know the title and time.
+const gSame=(sh,M)=>sh.v===2 ? sh.k===gKey(M)&&sh.lk===hashText(M.l||"")&&sh.nk===hashText(M.n||"")&&(sh.rk||"")===gRk(M) : sh.k===gKey(M)&&!M.dl&&!M.r;   // old shadows come from Google's copies, which never carry a rule
+const exStamp=ms=>{ const d=new Date(ms); return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`; };
+function gRecurrence(M){
+  if(!M.r) return null;
+  const out=["RRULE:"+M.r], xs=[];
+  for(const k of (M.x||[])){
+    if(M.a) xs.push(ymd(dnOfKey(k)).replace(/-/g,""));
+    else if(typeof k==="string"){ const f=fromDn(+k.slice(1)); xs.push(exStamp(toMs([f.y,f.m,f.d,M.w[3],M.w[4],M.w[5]],M.z))); }
+    else xs.push(exStamp(k));
+  }
+  if(xs.length) out.push(M.a?"EXDATE;VALUE=DATE:"+xs.join(","):`EXDATE;TZID=${Intl.DateTimeFormat().resolvedOptions().timeZone}:`+xs.join(","));
+  return out;
+}
 function gBody(M){
-  if(M.a){ const a=dnOf(M.w[0],M.w[1],M.w[2]); return {summary:M.t, start:{date:ymd(a)}, end:{date:ymd(a+Math.max(1,M.dur))}}; }
-  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone, s=toMs(M.w,M.z);
-  return {summary:M.t, start:{dateTime:new Date(s).toISOString(),timeZone:tz}, end:{dateTime:new Date(s+Math.max(0,M.dur)).toISOString(),timeZone:tz}};
+  let b;
+  if(M.a){ const a=dnOf(M.w[0],M.w[1],M.w[2]); b={summary:M.t, start:{date:ymd(a)}, end:{date:ymd(a+Math.max(1,M.dur))}}; }
+  else { const tz=Intl.DateTimeFormat().resolvedOptions().timeZone, s=toMs(M.w,M.z);
+    b={summary:M.t, start:{dateTime:new Date(s).toISOString(),timeZone:tz}, end:{dateTime:new Date(s+Math.max(0,M.dur)).toISOString(),timeZone:tz}}; }
+  if(M.l) b.location=M.l;
+  if(M.n) b.description=M.n;
+  const rec=gRecurrence(M); if(rec) b.recurrence=rec;
+  return b;
 }
 // A patch merges into Google's copy, so clear the other kind of start/end (all-day date vs dateTime).
-function gPatchBody(M){ const b=gBody(M); for(const k of ["start","end"]) b[k]=M.a?{...b[k],dateTime:null,timeZone:null}:{...b[k],date:null}; return b; }
+// The place, notes and repeat go only when they changed here, so Google's formatting in notes survives otherwise.
+function gPatchBody(M,sh){
+  const b=gBody(M); delete b.location; delete b.description; delete b.recurrence;
+  for(const k of ["start","end"]) b[k]=M.a?{...b[k],dateTime:null,timeZone:null}:{...b[k],date:null};
+  const v2=sh&&sh.v===2;
+  if(M.dl||(v2&&sh.lk!==hashText(M.l||""))) b.location=M.l||"";
+  if(M.dl||(v2&&sh.nk!==hashText(M.n||""))) b.description=M.n||"";
+  if(v2?(sh.rk||"")!==gRk(M):!!M.r) b.recurrence=gRecurrence(M)||[];
+  return b;
+}
 const sk=(cal,id)=>cal+"\n"+id;
 // Compare what's in Glide with what Google had at the last sync, and list the changes to send.
 function gPlan(){
@@ -2198,10 +2724,10 @@ function gPlan(){
       if(!M.g){ if(c.ro) ro.push(c); else plan.push({op:"insert",c,M}); continue; }
       seen.add(here);
       const sh=gst.shadow[here];
-      if(sh){ if(sh.k!==gKey(M)){ if(c.ro) ro.push(c); else plan.push({op:"patch",c,M,from:c.gid}); } continue; }
+      if(sh){ if(!gSame(sh,M)){ if(c.ro) ro.push(c); else plan.push({op:"patch",c,M,from:c.gid,sh}); } continue; }
       if(c.ro){ ro.push(c); continue; }
       const fromKey=Object.keys(gst.shadow).find(k=>k.endsWith("\n"+M.g)&&!gCals().some(x=>x.gid===k.split("\n")[0]&&x.masters.some(y=>y.g===M.g)));
-      if(fromKey){ seen.add(fromKey); plan.push({op:"move",c,M,from:fromKey.split("\n")[0]}); }
+      if(fromKey){ seen.add(fromKey); plan.push({op:"move",c,M,from:fromKey.split("\n")[0],sh:gst.shadow[fromKey]}); }
       else plan.push({op:"restore",c,M});
     }
   }
@@ -2236,21 +2762,21 @@ async function gPush(){
   for(const p of plan){
     try{
       if(p.op==="insert"){
-        const k=gKey(p.M), res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M));
-        p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k};
+        const k=gSh(p.M), res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M));
+        p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]=k;
       } else if(p.op==="patch"){
-        const k=gKey(p.M);
-        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
-        catch(e){ if(!e.gone) throw e; delete gst.shadow[sk(p.c.gid,p.M.g)]; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
+        const k=gSh(p.M);
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M,p.sh)); gst.shadow[sk(p.c.gid,p.M.g)]=k; }
+        catch(e){ if(!e.gone) throw e; delete gst.shadow[sk(p.c.gid,p.M.g)]; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]=k; }
       } else if(p.op==="move"){
-        const k=gKey(p.M);
+        const k=gSh(p.M);
         const res=await gFetch("POST",`/calendars/${enc(p.from)}/events/${enc(p.M.g)}/move?destination=${enc(p.c.gid)}`);
         delete gst.shadow[sk(p.from,p.M.g)]; if(res&&res.id) p.M.g=res.id;
-        await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M)); gst.shadow[sk(p.c.gid,p.M.g)]={k};
+        await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,gPatchBody(p.M,p.sh)); gst.shadow[sk(p.c.gid,p.M.g)]=k;
       } else if(p.op==="restore"){
-        const k=gKey(p.M);
-        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,{...gPatchBody(p.M),status:"confirmed"}); gst.shadow[sk(p.c.gid,p.M.g)]={k}; }
-        catch(e){ if(!e.gone) throw e; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]={k}; }
+        const k=gSh(p.M);
+        try{ await gFetch("PATCH",`/calendars/${enc(p.c.gid)}/events/${enc(p.M.g)}`,{...gPatchBody(p.M),status:"confirmed"}); gst.shadow[sk(p.c.gid,p.M.g)]=k; }
+        catch(e){ if(!e.gone) throw e; delete p.M.g; const res=await gFetch("POST",`/calendars/${enc(p.c.gid)}/events`,gBody(p.M)); p.M.g=res.id; gst.shadow[sk(p.c.gid,res.id)]=k; }
       } else if(p.op==="delete"){
         if(dels.length>GMAXDEL) continue;
         try{ await gFetch("DELETE",`/calendars/${enc(p.cal)}/events/${enc(p.id)}`); }catch(e){ if(!e.gone) throw e; }
@@ -2285,7 +2811,7 @@ async function gPull(){
     if(gst.skip.includes(it.id)||it.hidden&&!it.primary) continue;
     const evs=await gListAll(`/calendars/${enc(it.id)}/events?singleEvents=true&maxResults=2500&timeMin=${enc(tMin)}&timeMax=${enc(tMax)}&fields=items(id,status,summary,location,description,start,end,recurringEventId),nextPageToken`);
     const masters=[];
-    for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]={k:gKey(M)}; } }
+    for(const e of evs){ const M=gToMaster(e); if(M){ masters.push(M); shadow[sk(it.id,M.g)]=gSh(M); } }
     const name=it.summaryOverride||it.summary||"Google calendar", ro=!["owner","writer"].includes(it.accessRole);
     let c=cals.find(x=>x.gid===it.id)
       || cals.find(x=>!x.gid&&!x.sample&&x.source==="Google"&&x.name===name);   // adopt a copy imported from Google's .zip
@@ -2296,7 +2822,7 @@ async function gPull(){
     if(it.primary&&(first||!cals.some(x=>x.id===ui.lastCal&&x.gid&&!x.ro))) ui.lastCal=c.id;   // new events go to Google
   }
   cals=cals.filter(c=>!c.gid||keep.has(c.gid));       // calendars deleted or hidden in Google
-  gst.shadow=shadow; gst.last=Date.now(); gst.err=""; saveG();
+  gst.shadow=shadow; gst.last=Date.now(); gst.err=""; gRuleCache.clear(); saveG();
 }
 function gPending(){ try{ return gPlan().plan.length; }catch(e){ return 0; } }
 function gShowPill(){
@@ -2313,7 +2839,7 @@ async function gSync(why){
   gBusy=true;
   try{
     const r=await gPush();
-    const busyUi=!pop.hidden||!!gesture||!!drag, fresh=!r.held&&!r.failed&&gPending();
+    const busyUi=!pop.hidden||!!gesture||!!drag||askOpen(), fresh=!r.held&&!r.failed&&gPending();
     if(fresh) gAgain=true;                                  // edited while sending: send that first, then reload
     else if(!busyUi||why==="connect"){ const hadSamples=dropSamples(); await gPull(); if(hadSamples) toast("Google connected · examples removed"); }
     changedQuiet();
@@ -2424,7 +2950,29 @@ document.querySelectorAll("[data-span]").forEach(b=>b.onclick=()=>{
   else if(sp==="month"){ const f=fromDn(c), s=dnOf(f.y,f.m,1), e=dnOf(f.y,f.m+1,1); animateTo({xs:pw/(e-s), cx:(s+e)/2}); }
   else { const f=fromDn(c), s=dnOf(f.y,0,1), e=dnOf(f.y+1,0,1); animateTo({xs:pw/(e-s), cx:(s+e)/2}); }
 });
-$("#todayBtn").onclick=()=>{ sfx.snap(); buzz(10); const td=todayDn(), nh=locOf(Date.now()).h, span=plotW()/v.xs; animateTo({cx: span<=1.5?td+.5:td+.5+Math.min(span*0.25,span/2-0.5), cy:nh}); };
+function todayTarget(){ const td=todayDn(), nh=locOf(Date.now()).h, span=plotW()/v.xs; return {cx: span<=1.5?td+.5:td+.5+Math.min(span*0.25,span/2-0.5), cy:nh}; }
+$("#todayBtn").onclick=()=>{ sfx.snap(); buzz(10); animateTo(todayTarget()); };
+// Back after a while away: show today and the current hour at the same zoom, unless they're already in view.
+const AWAY=30*60e3, SEENKEY="glide-cal-seen";
+let seenAt=0;
+function markSeen(){ seenAt=Date.now(); try{ localStorage.setItem(SEENKEY,String(seenAt)); }catch(e){} }
+function nowInView(){
+  const td=todayDn(), nh=locOf(Date.now()).h, pw=plotW(), ph=plotH();
+  return td+1>v.x0 && td<v.x0+pw/v.xs && (v.xs<24 || (nh>=v.y0 && nh<=v.y0+ph/v.ys));
+}
+function backToToday(animate){
+  if(nowInView()) return false;
+  const t=todayTarget();
+  if(animate&&!RM){ animateTo(t); return true; }
+  v.x0=t.cx-plotW()/(2*v.xs); v.y0=t.cy-plotH()/(2*v.ys); clampView(); kick(); save();
+  return true;
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){ markSeen(); return; }
+  if(Date.now()-seenAt>AWAY && pop.hidden && !gesture && !drag) backToToday(true);
+  markSeen();
+});
+addEventListener("pagehide",markSeen);
 document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{
   const z=b.dataset.z, f=z.endsWith("+")?1.5:1/1.5;
   if(z[0]==="x") animateTo({xs:v.xs*f}); else animateTo({ys:v.ys*f});
@@ -2437,6 +2985,7 @@ addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea,select")) return;
   const pw=plotW(), ph=plotH();
   if(e.key==="Escape"){
+    if(askOpen()&&askRes){ askRes(null); return; }
     if(drag||(gesture&&gesture.mode==="edit")){ drag=null; gesture=null; clearTimeout(lpT); kick(); }
     else if(!pop.hidden) closePop(); else if(!$("#find").hidden) closeFind(); else toggleDrawer(false);
     return;
@@ -2452,6 +3001,7 @@ addEventListener("keydown",e=>{
   else if(k==="l") setUi("look",ui.look==="glass"?"classic":"glass");
   else if(k==="m"){ setUi("sound",!ui.sound); toast(ui.sound?"Sound on":"Sound off"); }
   else if(k==="t") $("#todayBtn").click();
+  else if(k==="n") openQuickAdd();
   else if(e.key==="ArrowLeft") animateTo({cx:centerX()-pw/v.xs*0.3});
   else if(e.key==="ArrowRight") animateTo({cx:centerX()+pw/v.xs*0.3});
   else if(e.key==="ArrowUp") animateTo({cy:v.y0+ph/(2*v.ys)-ph/v.ys*0.3});
@@ -2463,7 +3013,11 @@ addEventListener("keydown",e=>{
 });
 addEventListener("keyup",e=>{ if(e.key===" "){ spaceDown=false; cv.classList.remove("pan"); } else if(e.key.toLowerCase()==="f"){ lensOn=false; kick(); } });
 addEventListener("blur",()=>{ spaceDown=false; lensOn=false; cv.classList.remove("pan"); kick(); });
-document.addEventListener("pointerdown",e=>{ if(!pop.hidden && !pop.contains(e.target) && e.target!==cv) closePop(); });
+document.addEventListener("pointerdown",e=>{
+  const ask=$("#ask");
+  if(askOpen()&&!ask.contains(e.target)&&askRes){ askRes(null); return; }
+  if(!pop.hidden && !pop.contains(e.target) && !ask.contains(e.target) && e.target!==cv && !(e.target.closest&&e.target.closest("#addBtn"))) closePop();
+});
 
 let toastT=0;
 function toast(msg,undoable){
@@ -2525,13 +3079,17 @@ resize();
 if(!hadSaved){
   const pw=plotW(), ph=plotH(), days = pw<500?3:pw<900?5:8;
   v.xs=pw/days; v.x0=todayDn()-(days>=5?1:0); v.ys=ph/15; v.y0=7; clampView();
+} else {
+  let seen=0; try{ seen=+localStorage.getItem(SEENKEY)||0; }catch(e){}
+  if(Date.now()-seen>AWAY) backToToday(false);
 }
+markSeen();
 rebuild(); renderList(); renderBoard();
 if(innerWidth>=1000) toggleDrawer(true);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",readTheme);
 new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme","class","style"]});
 if(document.fonts) document.fonts.ready.then(kick);
-setInterval(()=>{ renderBoard(); refreshAges(); kick(); },60000);
+setInterval(()=>{ renderBoard(); refreshAges(); kick(); if(document.visibilityState==="visible") markSeen(); },60000);
 startLinks();
 startGoogle();
 })();
